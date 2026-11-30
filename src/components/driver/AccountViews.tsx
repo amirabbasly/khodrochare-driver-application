@@ -8,8 +8,8 @@ import {useRouter} from "next/navigation";
 import {DriverAffiliation} from "../DriverAffiliation";
 import {ProfilePhoneChange} from "../ProfilePhoneChange";
 import { IranPlate } from "../IranPlate";
-import { BluePickup } from "../BluePickup";
 import "../account-polish.css";
+import "../fleet-account-cards.css";
 import { useState } from "react";
 import { Icon } from "@/components/Icons";
 import { ServiceIllustration } from "@/components/ServiceIllustration";
@@ -69,32 +69,13 @@ export function ProfileView({
 
       <section className={`driver-profile-docs${complete?' is-complete':''}`} aria-label="وضعیت مدارک احراز هویت"><header><h2><Icon name="document" size={23}/>مدارک احراز هویت</h2><span className="document-state">{complete?'تکمیل شده':'تکمیل نشده'}</span></header><p>{user?.verificationStatus==='APPROVED'?'احراز هویت شما تأیید شده است.':user?.verificationStatus==='NEEDS_CORRECTION'?'مدارک نیازمند اصلاح است: '+(user.verificationNote||'اطلاعات خود را بررسی کنید.'):complete?'مدارک الزامی تکمیل شده؛ تأیید پشتیبانی در انتظار بررسی است.':'مدارک الزامی را تکمیل کنید تا امکان تأیید احراز هویت فراهم شود.'}</p><ul><li><strong>شناسنامه یا کارت ملی</strong><span>{identity?'ثبت شده':'ثبت نشده'}</span></li><li><strong>گواهینامه</strong><span>{user?.noDrivingLicense?'نداشتن گواهینامه اعلام شده':license?'ثبت شده':'ثبت نشده'}</span></li><li><strong>مدرک خودرو</strong><span>{vehicle?'ثبت شده':'اختیاری؛ ثبت نشده'}</span></li></ul><button className="primary-button" type="button" onClick={()=>onNavigate('documents')}>{complete?'مشاهده و ویرایش مدارک':'تکمیل مدارک احراز هویت'}<Icon name="arrow-left" size={16}/></button></section>
       <div className="profile-layout driver-profile-layout">
-        <section className="panel-card profile-summary driver-profile-summary">
-          <div className="profile-cover">
-            <span className="profile-cover-tag"><Icon name="shield" size={12} /> ناوگان امداد</span>
-            <span className="profile-cover-orbit" />
-          </div>
-          <Avatar name={name} size="lg" />
-          <h2>{name}</h2>
-          <p dir="ltr">{session.phone || session.username || "—"}</p>
-          <div className="profile-badges">
-            <span className="profile-member"><Icon name="shield" size={13} /> امدادگر خودرو چاره</span>
-          </div>
-          <Link href="/levels" className="rescuer-membership"><div className="membership-top"><PlateDisplay plate={session.plate} /><BluePickup /></div><strong>امدادگر پایه خودرو چاره <Icon name="chevron" size={16}/></strong><small>آشنایی با مسیر ارتقا به امدادگر ارشد</small></Link>
-          <div className="profile-vehicle-chip">
-            <span><Icon name="car" size={15} /></span>
-            <div><small>خودروی امدادی</small><strong>{session.vehicleType || "یدک‌کش / جرثقیل"}</strong></div>
-            <PlateDisplay plate={session.plate} compact />
-          </div>
-          <div className="profile-services">
-            <span className="profile-services-label"><Icon name="briefcase" size={13} /> خدمات قابل ارائه</span>
-            <div className="profile-services-chips">
-              {(session.services || []).map((id) => {
-                const service = providerServices.find((item) => item.id === id);
-                return service ? <span key={id}>{service.name}</span> : null;
-              })}
-            </div>
-          </div>
+        <section className="panel-card driver-identity-card" aria-label="هویت و خدمات ناوگان امداد">
+          <header className="driver-identity-header"><span className="driver-identity-kicker"><Icon name="shield" size={15}/>ناوگان امداد</span><span className="driver-identity-member">امدادگر خودرو چاره</span></header>
+          <div className="driver-identity-person"><Avatar name={name} size="lg"/><div><h2>{name}</h2>{phone?<a href={`tel:${phone}`} dir="ltr">{phone}</a>:<span>شماره همراه ثبت نشده</span>}</div></div>
+          <Link href="/levels" className="driver-identity-level"><span className="driver-level-icon"><Icon name="shield" size={23}/></span><span><strong>امدادگر پایه خودرو چاره</strong><small>آشنایی با مسیر ارتقا به امدادگر ارشد</small></span><Icon name="chevron" size={18}/></Link>
+          <section className="driver-identity-vehicle"><div><span className="driver-identity-car"><Icon name="car" size={22}/></span><div><small>خودروی امدادی</small><strong>{session.vehicleType||'خودرو ثبت نشده'}</strong></div></div><div className="driver-identity-plate"><PlateDisplay plate={session.plate}/></div></section>
+          {(session.activityCity||session.activityDistrict)&&<p className="driver-identity-area"><Icon name="pin" size={16}/>{[session.activityCity,session.activityDistrict].filter(Boolean).join('، ')}</p>}
+          <section className="driver-identity-services"><h3><Icon name="briefcase" size={17}/>خدمات قابل ارائه</h3><div>{(session.services||[]).map(id=>{const service=providerServices.find(item=>item.id===id);return service?<span key={id}><Icon name="check" size={14}/>{service.name}</span>:null;})}</div>{!session.services?.length&&<p>خدمتی برای این حساب ثبت نشده است.</p>}</section>
         </section>
 
         <section className="panel-card profile-edit">

@@ -36,7 +36,7 @@ const READY_KEY = "khodrochare_readiness_v2";
 const bottomItems: { label: string; view: View; icon: IconName }[] = [
   { label: "خانه", view: "home", icon: "home" },
   { label: "کیف پول", view: "wallet", icon: "wallet" },
-  { label: "اعلام بار", view: "shahr", icon: "chat" },
+  { label: "خدمات دیگر", view: "fleetServices", icon: "market" },
   { label: "پروفایل", view: "profile", icon: "user" },
 ];
 
@@ -45,7 +45,6 @@ const drawerGroups: { label: string; items: { label: string; view: View; icon: I
     label: "دسترسی سریع",
     items: [
       { label: "خانه", view: "home", icon: "home" },
-      { label: "خدمات خودرو چاره", view: "fleetServices", icon: "market" },
       { label: "کیف پول", view: "wallet", icon: "wallet" },
       { label: "اعلام بار", view: "shahr", icon: "chat" },
       { label: "پروفایل من", view: "profile", icon: "user" },

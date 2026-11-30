@@ -6,6 +6,7 @@ import { Icon } from "@/components/Icons";
 import type { ArtId } from "@/components/ServiceIllustration";
 
 export type View =
+  | "fleetServices"
   | "diagnostic"
   | "market"
   | "home"

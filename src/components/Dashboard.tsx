@@ -16,7 +16,7 @@ import { api, updateSessionUser, type User, logout as backendLogout, errorMessag
 import { useAuthenticatedUser } from "@/lib/use-backend";
 import { useDriverFeed } from "@/lib/use-driver-feed";
 import { BrandLogo, Icon, type IconName } from "@/components/Icons";
-import { HomeView } from "@/components/driver/HomeView";
+import { HomeView, FleetServicesView } from "@/components/driver/HomeView";
 import { IranShahrView } from "@/components/driver/IranShahrView";
 import { JobView, LoadsView, MaintenanceView, ReadinessView } from "@/components/driver/OpsViews";
 import { PartsView, TechView } from "@/components/driver/StoreViews";
@@ -45,6 +45,7 @@ const drawerGroups: { label: string; items: { label: string; view: View; icon: I
     label: "دسترسی سریع",
     items: [
       { label: "خانه", view: "home", icon: "home" },
+      { label: "خدمات خودرو چاره", view: "fleetServices", icon: "market" },
       { label: "کیف پول", view: "wallet", icon: "wallet" },
       { label: "اعلام بار", view: "shahr", icon: "chat" },
       { label: "پروفایل من", view: "profile", icon: "user" },
@@ -151,7 +152,7 @@ export default function Dashboard() {
   function showPendingFeature() { setDrawerOpen(false); if(user?.verificationStatus!=="APPROVED"){setVerificationOpen(true);return;} setPendingFeatureOpen(true); }
 
   function navigate(next: View) {
-    if (!["home","loads","profile","documents","vehicles","support","readiness","job","diagnostic","wallet"].includes(next)&&user?.verificationStatus!=="APPROVED"){setDrawerOpen(false);setVerificationOpen(true);return;}
+    if (!["home","fleetServices","loads","profile","documents","vehicles","support","readiness","job","diagnostic","wallet"].includes(next)&&user?.verificationStatus!=="APPROVED"){setDrawerOpen(false);setVerificationOpen(true);return;}
     if (unfinishedViews.has(next)) { showPendingFeature(); return; }
 
     setView(next);
@@ -216,7 +217,7 @@ export default function Dashboard() {
   switch (view) {
     case "home":
       content = (
-        <HomeView
+        <HomeView feedError={feed.feedError} feedLoaded={feed.feedLoaded}
           verificationPending={user?.verificationStatus!=="APPROVED"}
           pendingAction={feed.pendingAction}
           balance={balance}
@@ -232,6 +233,7 @@ export default function Dashboard() {
         />
       );
       break;
+    case "fleetServices": content=<FleetServicesView onNavigate={navigate} onOpenPart={openPart} onOpenService={openService} onPendingFeature={showPendingFeature}/>;break;
     case "diagnostic": content=<DiagnosticOffer onBack={()=>navigate("home")}/>;break;
     case "market": content=<MarketStore onBack={()=>navigate("home")}/>;break;
     case "wallet": content = <WalletPanel onBack={() => navigate("home")} />; break;
@@ -274,7 +276,7 @@ export default function Dashboard() {
     case "notifications": content = <NotificationsView onBack={() => navigate("home")} onToast={notify} />; break;
     default:
       content = (
-        <HomeView
+        <HomeView feedError={feed.feedError} feedLoaded={feed.feedLoaded}
           verificationPending={user?.verificationStatus!=="APPROVED"}
           pendingAction={feed.pendingAction}
           balance={balance}
@@ -293,7 +295,7 @@ export default function Dashboard() {
 
   return (
     <div className="app-frame" dir="rtl">
-      {user && <>{user.verificationStatus==='APPROVED'&&user.verificationNoticeSeenAt!==null&&user.registrationNoticeSeenAt!==null&&!verificationOpen&&<CommissionDebtNotice balance={wallet.data?.balanceToman??null} name={userName} onPay={()=>navigate("wallet")}/>}<LocationPermissionModal /><LocationTelemetry /></>}
+      {user && <>{user.verificationStatus==='APPROVED'&&user.verificationNoticeSeenAt!==null&&user.registrationNoticeSeenAt!==null&&!verificationOpen&&<CommissionDebtNotice balance={wallet.data?.balanceToman??null} name={userName} onPay={()=>navigate("wallet")}/>}<LocationPermissionModal required={view==='home'&&!verificationOpen&&user.registrationNoticeSeenAt!==null&&(user.verificationStatus!=='APPROVED'||user.verificationNoticeSeenAt!==null)&&balance>=0}/><LocationTelemetry /></>}
       <header className="app-header">
         <div className="app-header-inner">
           <div className="header-menu-wrap">

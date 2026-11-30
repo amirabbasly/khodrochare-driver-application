@@ -261,10 +261,12 @@ export function LoadRequestMap({
   lat,
   lng,
   label,
+  showMarker = true,
 }: {
   lat: number;
   lng: number;
   label?: string;
+  showMarker?: boolean;
 }) {
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<import("leaflet").Map | null>(null);
@@ -296,7 +298,7 @@ export function LoadRequestMap({
         iconSize: [30, 30],
         iconAnchor: [15, 15],
       });
-      markerRef.current = L.marker(pointRef.current, { icon, keyboard: false, interactive: false }).addTo(map);
+      if(showMarker)markerRef.current = L.marker(pointRef.current, { icon, keyboard: false, interactive: false }).addTo(map);
       mapRef.current = map;
       sizeTimer.current=setTimeout(() => map.invalidateSize(), 220);
     }
@@ -310,7 +312,7 @@ export function LoadRequestMap({
       markerRef.current = null;
     };
     // The map is created once; position updates are handled below.
-  }, []);
+  }, [showMarker]);
 
   useEffect(() => {
     pointRef.current=[lat,lng];

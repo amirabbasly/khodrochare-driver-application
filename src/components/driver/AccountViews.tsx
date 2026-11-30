@@ -1,7 +1,10 @@
 "use client";
 
+import {useAuthenticatedUser} from '@/lib/use-backend';
+import './fleet-home.css';
 import {errorMessage} from "@/lib/api";
 import Link from "next/link";
+import {useRouter} from "next/navigation";
 import {DriverAffiliation} from "../DriverAffiliation";
 import {ProfilePhoneChange} from "../ProfilePhoneChange";
 import { IranPlate } from "../IranPlate";
@@ -48,6 +51,10 @@ export function ProfileView({
   onToast: (message: string) => void;
   onNavigate: (view: View) => void;
 }) {
+  const profileRouter=useRouter();
+  const user=useAuthenticatedUser();
+  const docs=user?.documents||[],identity=Boolean(user?.identityDocumentId)||docs.some(doc=>['NATIONAL_ID','BIRTH_CERTIFICATE'].includes(doc.verificationKind||'')),license=Boolean(user?.noDrivingLicense)||docs.some(doc=>doc.verificationKind==='DRIVING_LICENSE'),vehicle=docs.some(doc=>doc.verificationKind==='VEHICLE_OWNERSHIP');
+  const complete=identity&&license;
   const name = session.name || "سفیر خودرو چاره";
   const [fullName, setFullName] = useState(name);
   const phone = session.phone || session.username || "";
@@ -60,6 +67,7 @@ export function ProfileView({
     <div className="subpage">
       <PageTitle title="پروفایل" subtitle="هویت ناوگان، امتیاز و تنظیمات حساب تو" onBack={onBack} />
 
+      <section className={`driver-profile-docs${complete?' is-complete':''}`} aria-label="وضعیت مدارک احراز هویت"><header><h2><Icon name="document" size={23}/>مدارک احراز هویت</h2><span className="document-state">{complete?'تکمیل شده':'تکمیل نشده'}</span></header><p>{user?.verificationStatus==='APPROVED'?'احراز هویت شما تأیید شده است.':user?.verificationStatus==='NEEDS_CORRECTION'?'مدارک نیازمند اصلاح است: '+(user.verificationNote||'اطلاعات خود را بررسی کنید.'):complete?'مدارک الزامی تکمیل شده؛ تأیید پشتیبانی در انتظار بررسی است.':'مدارک الزامی را تکمیل کنید تا امکان تأیید احراز هویت فراهم شود.'}</p><ul><li><strong>شناسنامه یا کارت ملی</strong><span>{identity?'ثبت شده':'ثبت نشده'}</span></li><li><strong>گواهینامه</strong><span>{user?.noDrivingLicense?'نداشتن گواهینامه اعلام شده':license?'ثبت شده':'ثبت نشده'}</span></li><li><strong>مدرک خودرو</strong><span>{vehicle?'ثبت شده':'اختیاری؛ ثبت نشده'}</span></li></ul><button className="primary-button" type="button" onClick={()=>onNavigate('documents')}>{complete?'مشاهده و ویرایش مدارک':'تکمیل مدارک احراز هویت'}<Icon name="arrow-left" size={16}/></button></section>
       <div className="profile-layout driver-profile-layout">
         <section className="panel-card profile-summary driver-profile-summary">
           <div className="profile-cover">
@@ -68,7 +76,7 @@ export function ProfileView({
           </div>
           <Avatar name={name} size="lg" />
           <h2>{name}</h2>
-          <p dir="ltr">{session.phone || session.username || "۰۹۱۲۳۴۵۶۷۸۹"}</p>
+          <p dir="ltr">{session.phone || session.username || "—"}</p>
           <div className="profile-badges">
             <span className="profile-member"><Icon name="shield" size={13} /> امدادگر خودرو چاره</span>
           </div>
@@ -104,7 +112,7 @@ export function ProfileView({
             <label className="form-field"><span className="field-label">شهر محل فعالیت</span><span className="field-control"><input value={activityCity} onChange={e=>setActivityCity(e.target.value)} minLength={2} maxLength={100} required/></span></label><label className="form-field"><span className="field-label">بخش / منطقه محل فعالیت</span><span className="field-control"><input value={activityDistrict} onChange={e=>setActivityDistrict(e.target.value)} maxLength={150}/></span></label><p className="account-help">شهر و بخش فقط برای نمایش اطلاعات است و روی دریافت بار تأثیری ندارد.</p>{saveError&&<p className="form-error" role="alert">{saveError}</p>}
             <button className="primary-button" type="submit" disabled={saving}>{saving?"در حال ذخیره…":"ذخیرهٔ تغییرات"} <Icon name="check" size={16} /></button>
           </form>
-          <ProfilePhoneChange/><DriverAffiliation/>
+          <details className="profile-optional"><summary>تغییر شماره همراه</summary><ProfilePhoneChange/></details><details className="profile-optional"><summary>نشان خودروچاره و نوع فعالیت</summary><DriverAffiliation/></details>
         </section>
       </div>
 
@@ -114,7 +122,7 @@ export function ProfileView({
         <button type="button" onClick={() => onNavigate("training")}><span className="settings-icon"><Icon name="book" size={18} /></span><span><strong>آموزش امداد</strong><small>دوره‌های حرفه‌ای ناوگان</small></span><Icon name="chevron" size={17} /></button>
         <button type="button" onClick={() => onNavigate("maintenance")}><span className="settings-icon"><Icon name="refresh" size={18} /></span><span><strong>آخرین سرویس‌های من</strong><small>پروندهٔ نگهداری خودرو</small></span><Icon name="chevron" size={17} /></button>
         <button type="button" onClick={() => onToast("تنظیمات اعلان‌های ناوگان باز شد")}><span className="settings-icon"><Icon name="bell" size={18} /></span><span><strong>تنظیمات اعلان‌ها</strong><small>بار جدید، یادآور و پیام‌ها</small></span><Icon name="chevron" size={17} /></button>
-        <button type="button" onClick={() => window.location.assign("/forgot-password")}><span className="settings-icon"><Icon name="shield" size={18} /></span><span><strong>امنیت حساب</strong><small>بازیابی و تغییر رمز عبور</small></span><Icon name="chevron" size={17} /></button>
+        <button type="button" onClick={() => profileRouter.push("/forgot-password")}><span className="settings-icon"><Icon name="shield" size={18} /></span><span><strong>امنیت حساب</strong><small>بازیابی و تغییر رمز عبور</small></span><Icon name="chevron" size={17} /></button>
       </section>
     </div>
   );

@@ -1,4 +1,6 @@
 "use client";
+import {FleetIdleMap} from './FleetIdleMap';
+import './fleet-home.css';
 import type {PendingLoadAction} from "@/lib/use-driver-feed";
 
 import Image from "next/image";
@@ -174,6 +176,7 @@ const ROTATE_SECONDS = 15;
 
 function LoadHero({
   ready,
+  feedError,feedLoaded=true,
   preview = false,
   loads,
   activeCount,
@@ -183,6 +186,7 @@ function LoadHero({
   onReject,
 }: {
   ready: boolean;
+  feedError?:string|null;feedLoaded?:boolean;
   preview?:boolean;
   loads: LoadOffer[];
   activeCount: number;
@@ -231,7 +235,7 @@ function LoadHero({
             <p>با کلید آمادگی در بالای صفحه روشنش کن تا بارهای نزدیک محدوده‌ات اینجا نشان داده شوند.</p>
           </div>
         </div>
-      ) : !current ? (
+      ) : !feedLoaded ? (<div className="lh-top-empty" role="status">در حال بررسی بارهای محدوده…</div>) : feedError ? (<div className="lh-top-empty" role="alert">{feedError}</div>) : !current ? (
         <div className="lh-top-empty lh-top-empty--calm">
           <span className="lh-empty-icon"><Icon name="check" size={22} /></span>
           <div>
@@ -307,6 +311,7 @@ function LoadHero({
           </footer>
         </article>
       )}
+      {(!(ready||preview)||!current||Boolean(feedError)||!feedLoaded)&&<FleetIdleMap/>}
     </section>
   );
 }
@@ -314,6 +319,7 @@ function LoadHero({
 export function HomeView({
   balance,
   ready,
+  feedError,feedLoaded=true,
   verificationPending = false,
   pendingLoads,
   activeCount,
@@ -321,12 +327,10 @@ export function HomeView({
   onNavigate,
   onAcceptLoad,
   onRejectLoad,
-  onOpenPart,
-  onOpenService,
-  onPendingFeature,
 }: {
   balance: number;
   ready: boolean;
+  feedError?:string|null;feedLoaded?:boolean;
   verificationPending?:boolean;
   pendingLoads: LoadOffer[];
   activeCount: number;
@@ -353,6 +357,7 @@ export function HomeView({
       </section>
 
       <LoadHero
+        feedError={feedError} feedLoaded={feedLoaded}
         preview={verificationPending}
         ready={ready}
         loads={pendingLoads}
@@ -363,7 +368,13 @@ export function HomeView({
         onReject={onRejectLoad}
       />
 
-      <section className="main-services-section">
+
+    </div>
+  );
+}
+
+export function FleetServicesView({onNavigate,onOpenPart,onOpenService,onPendingFeature}:{onNavigate:(view:View)=>void;onOpenPart:(key:PartKey)=>void;onOpenService:(service:DriverService)=>void;onPendingFeature:()=>void}){
+ return <div className="home-content fleet-services"><h1>خدمات خودرو چاره</h1><button className="text-link" onClick={()=>onNavigate('home')}>بازگشت به خانه</button>      <section className="main-services-section">
         <SectionTitle
           title="خرید لوازم یدکی"
           caption="گیربکس، موتور و قطعات ضروری ناوگان؛ با قیمت همکار و ارسال سریع."
@@ -401,7 +412,5 @@ export function HomeView({
         </div>
       </section>
 
-      <BannerStrip onNavigate={onNavigate} />
-    </div>
-  );
+      <BannerStrip onNavigate={onNavigate} /></div>;
 }

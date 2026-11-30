@@ -30,6 +30,7 @@ export function toLoad(request: AvailableRequest & Partial<AssistanceRequest>): 
 
 export function useDriverFeed(ready: boolean, notify: (message: string) => void) {
   const [earnings, setEarnings] = useState(0);
+  const [feedError,setFeedError]=useState<string|null>(null),[feedLoaded,setFeedLoaded]=useState(false);
   const [loads, setLoads] = useState<LoadOffer[]>([]);
   const [tracking, setTracking] = useState<Tracking>({ driver: null });
   const notifyRef = useRef(notify);
@@ -66,13 +67,13 @@ export function useDriverFeed(ready: boolean, notify: (message: string) => void)
       // The available endpoint deliberately omits private fields and status.
       const offers = pending.filter(r => Date.parse(r.createdAt) + PENDING_LIFETIME_MS > Date.now()).map(request => ({ ...request, status: "PENDING" as const, driverId: null }));
       const merged = new Map([...offers, ...own].map(r => [r.id, toLoad(r)]));
-      setLoads([...merged.values()]);
+      setLoads([...merged.values()]);setFeedError(null);setFeedLoaded(true);
       const active = own.find(r => ["ACCEPTED", "ARRIVED"].includes(r.status));
       if (active && !trackingFetching.current) {
         trackingFetching.current=true;
         void api<Tracking>(`/requests/${active.id}/tracking`, { signal }).then(result=>{if(!signal?.aborted&&revision.current===startedRevision)setTracking(result);}).catch(()=>{}).finally(()=>{trackingFetching.current=false;});
       } else if(!active) setTracking({ driver: null });
-    } catch { /* Next poll/reconnect retries safe reads only. */ }
+    } catch {if(!signal?.aborted&&revision.current===startedRevision){setFeedError("دریافت بارها انجام نشد؛ اتصال و موقعیت مکانی را بررسی کنید. بررسی به‌صورت خودکار تکرار می‌شود.");setFeedLoaded(true);}}
     finally { if(refreshToken.current===token)fetching.current = false; }
   }, [ready]);
   useEffect(() => {
@@ -153,5 +154,5 @@ export function useDriverFeed(ready: boolean, notify: (message: string) => void)
     setLoads(items=>[...items.filter(item=>item.id!==id),toLoad(request)]);
     window.dispatchEvent(new Event('khodrochare:wallet-refresh'));
   };
-  return { earnings, loads, active, tracking, accept, status, refresh, reloadRequest, pendingAction };
+  return { feedError,feedLoaded,earnings, loads, active, tracking, accept, status, refresh, reloadRequest, pendingAction };
 }

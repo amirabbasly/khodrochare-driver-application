@@ -27,6 +27,7 @@ export function LocationTelemetry() {
       finally { sending = false; }
     }
     const receive = (position: GeolocationPosition) => { void send({ latitude: position.coords.latitude, longitude: position.coords.longitude, recordedAt: new Date(position.timestamp).toISOString() }); };
+    const unavailable=()=>{try{sessionStorage.removeItem('khodrochare_location_v1');}catch{}window.dispatchEvent(new Event('khodrochare:location-unavailable'));window.dispatchEvent(new Event('khodrochare:request-location'));};
     async function start(point?: Point) {
       // The permission dialog already obtained a real device sample. Send it immediately.
       if (point && Number.isFinite(point.latitude) && Number.isFinite(point.longitude) && Number.isFinite(Date.parse(point.recordedAt))) void send(point);
@@ -35,8 +36,8 @@ export function LocationTelemetry() {
       try { allowed = localStorage.getItem('khodrochare_location_choice_v2') === 'granted'; } catch {}
       try { allowed = (await navigator.permissions.query({ name: 'geolocation' })).state === 'granted'; } catch {}
       if (!allowed || disposed || watcher !== undefined) return;
-      watcher = navigator.geolocation.watchPosition(receive, () => {}, { enableHighAccuracy: true, maximumAge: 5000, timeout: 15000 });
-      const sample = () => navigator.geolocation.getCurrentPosition(receive, () => {}, { enableHighAccuracy: true, maximumAge: 5000, timeout: 10000 });
+      watcher = navigator.geolocation.watchPosition(receive, unavailable, { enableHighAccuracy: true, maximumAge: 5000, timeout: 15000 });
+      const sample = () => navigator.geolocation.getCurrentPosition(receive, unavailable, { enableHighAccuracy: true, maximumAge: 5000, timeout: 10000 });
       sample();
       timer = window.setInterval(sample, 15000);
     }

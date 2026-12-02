@@ -7,13 +7,15 @@ import {AssistantChat} from "./AssistantChat";
 import {WalletPanel} from "./WalletPanel";
 import {useWallet} from "@/lib/use-wallet";
 
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { LocationTelemetry } from "@/components/LocationTelemetry";
 import {CommissionDebtNotice} from './CommissionDebtNotice';
 import { LocationPermissionModal } from "@/components/LocationPermissionModal";
 import { useRouter } from "next/navigation";
 import { api, updateSessionUser, type User, logout as backendLogout, errorMessage } from "@/lib/api";
 import { useAuthenticatedUser } from "@/lib/use-backend";
+import {NotificationPermission} from './NotificationPermission';
+import {UnfinishedRequestNotice,useUnfinishedRequest} from './UnfinishedRequestNotice';
 import { useDriverFeed } from "@/lib/use-driver-feed";
 import { BrandLogo, Icon, type IconName } from "@/components/Icons";
 import { HomeView, FleetServicesView } from "@/components/driver/HomeView";
@@ -108,6 +110,7 @@ function CustomerSheet({ load, onClose, onToast }: { load: LoadOffer; onClose: (
 
 export default function Dashboard() {
   const router = useRouter();
+  const unfinished=useUnfinishedRequest();
   const [view, setView] = useState<View>("home");
   
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -122,6 +125,8 @@ export default function Dashboard() {
   const [selectedLoadId, setSelectedLoadId] = useState<string | null>(null);
   const [rejectedIds, setRejectedIds] = useState<string[]>([]);
   const feed = useDriverFeed(ready || user?.verificationStatus!=="APPROVED", notify);
+  const linkedRequestLoaded=useRef(false);
+  useEffect(()=>{if(!feed.feedLoaded||linkedRequestLoaded.current)return;linkedRequestLoaded.current=true;const id=new URLSearchParams(window.location.search).get('request');if(id)void feed.reloadRequest(id).catch(error=>notify(errorMessage(error)));},[feed.feedLoaded,feed.reloadRequest]);
   const wallet = useWallet();
   const balance = wallet.data?.balanceToman || 0;
   const loads = feed.loads.filter(load => load.status !== "pending" || !rejectedIds.includes(load.id));
@@ -132,7 +137,7 @@ export default function Dashboard() {
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
-      try { setReady(localStorage.getItem(READY_KEY) === "1");if(new URLSearchParams(window.location.search).get("view")==="documents")setView("documents"); } catch {}
+      try { setReady(localStorage.getItem(READY_KEY) === "1");const query=new URLSearchParams(window.location.search);if(query.get("view")==="documents")setView("documents");else if(query.get("request")){setSelectedLoadId(query.get("request"));setView("job");}else if(query.get("view")==="loads")setView("loads"); } catch {}
     }, 0);
     return () => window.clearTimeout(timer);
   }, []);
@@ -187,6 +192,7 @@ export default function Dashboard() {
   }
 
   async function acceptLoad(load: LoadOffer) {
+    if(unfinished.request){unfinished.setOpen(true);return;}
     if(user?.verificationStatus!=="APPROVED"){setVerificationOpen(true);return;}
     if(balance<0){notify("تا زمان تسویه بدهی کیف پول، اجازه گرفتن بار جدید ندارید.");return;}
     if (await feed.accept(load)) { setSelectedLoadId(load.id); navigate("job"); notify("درخواست با موفقیت پذیرفته شد."); }
@@ -198,6 +204,7 @@ export default function Dashboard() {
   }
   async function completeLoad(load: LoadOffer) {
     await feed.status(load, "COMPLETED");
+    window.dispatchEvent(new Event('khodrochare:request-finalized'));
     setSelectedLoadId(null); navigate("loads"); notify("پایان مأموریت در سرور ثبت شد.");
   }
   function takePost() { notify("ثبت بار از اعلام بار هنوز در سرور فعال نشده است."); }
@@ -294,7 +301,7 @@ export default function Dashboard() {
 
   return (
     <div className="app-frame" dir="rtl">
-      {user && <>{user.verificationStatus==='APPROVED'&&user.verificationNoticeSeenAt!==null&&user.registrationNoticeSeenAt!==null&&!verificationOpen&&<CommissionDebtNotice balance={wallet.data?.balanceToman??null} name={userName} onPay={()=>navigate("wallet")}/>}<LocationPermissionModal required={view==='home'&&!verificationOpen&&user.registrationNoticeSeenAt!==null&&(user.verificationStatus!=='APPROVED'||user.verificationNoticeSeenAt!==null)&&balance>=0}/><LocationTelemetry /></>}
+      {user && <><NotificationPermission driver available={!!wallet.data&&!wallet.error&&ready&&user.verificationStatus==='APPROVED'&&balance>=0&&!feed.active} jobState={feed.feedLoaded&&!feed.feedError?feed.loads.some(load=>load.status==='pending'):null}/><UnfinishedRequestNotice request={unfinished.request} open={unfinished.open} onClose={()=>unfinished.setOpen(false)} onContinue={request=>{setSelectedLoadId(request.id);navigate('job');}}/>{user.verificationStatus==='APPROVED'&&user.verificationNoticeSeenAt!==null&&user.registrationNoticeSeenAt!==null&&!verificationOpen&&<CommissionDebtNotice balance={wallet.data?.balanceToman??null} name={userName} onPay={()=>navigate("wallet")}/>}<LocationPermissionModal required={view==='home'&&!verificationOpen&&user.registrationNoticeSeenAt!==null&&(user.verificationStatus!=='APPROVED'||user.verificationNoticeSeenAt!==null)&&balance>=0}/><LocationTelemetry /></>}
       <header className="app-header">
         <div className="app-header-inner">
           <div className="header-menu-wrap">

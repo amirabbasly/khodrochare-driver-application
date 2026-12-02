@@ -1,4 +1,5 @@
 "use client";
+import {NotificationInbox} from '../NotificationInbox';
 
 import {useAuthenticatedUser} from '@/lib/use-backend';
 import './fleet-home.css';
@@ -326,32 +327,4 @@ export function SupportView({ onBack, onToast }: { onBack: () => void; onToast: 
   );
 }
 
-export function NotificationsView({ onBack, onToast }: { onBack: () => void; onToast: (message: string) => void }) {
-  const notices = [
-    { title: "بار آزاد جدید در محدودهٔ تو", description: "امیرحسین سعادتی یک بار از سعادت‌آباد به مرزداران ثبت کرده است.", time: "۵ دقیقه پیش", art: "roadside" as const, unread: true },
-    { title: "یادآور سرویس روغن", description: "تا سرویس بعدی ۱٬۶۰۰ کیلومتر باقی مانده است.", time: "۱ ساعت پیش", art: "oil" as const, unread: true },
-    { title: "بیمه‌نامهٔ ناوگان تمدید شد", description: "بیمهٔ شخص ثالث خودروی امدادی تا اسفند ۱۴۰۴ معتبر است.", time: "دیروز", art: "insurance" as const, unread: false },
-    { title: "دورهٔ جدید آکادمی ناوگان", description: "دورهٔ «کمک‌های اولیه در تصادف» برای تو باز شد.", time: "۲ روز پیش", art: "training" as const, unread: false },
-  ];
-
-  return (
-    <div className="subpage">
-      <PageTitle
-        title="اعلان‌ها"
-        subtitle="بارهای تازه، یادآورها و خبرهای ناوگان"
-        onBack={onBack}
-        action={<button className="text-link" type="button" onClick={() => onToast("همهٔ اعلان‌ها خوانده شدند.")}>خواندن همه</button>}
-      />
-      <section className="panel-card notification-list">
-        {notices.map((notice) => (
-          <article className={`notification-row${notice.unread ? " is-unread" : ""}`} key={notice.title}>
-            <ServiceIllustration type={notice.art} size="sm" />
-            <div><strong>{notice.title}</strong><p>{notice.description}</p><small><Icon name="clock" size={13} />{notice.time}</small></div>
-            {notice.unread && <i className="notification-unread" />}
-          </article>
-        ))}
-      </section>
-      <p className="history-note"><Icon name="bell" size={18} /><span>اعلان بارهای جدید فقط وقتی آمادگی‌ات فعال باشد ارسال می‌شود.</span></p>
-    </div>
-  );
-}
+export function NotificationsView({onBack}:{onBack:()=>void;onToast:(message:string)=>void}){return <NotificationInbox onBack={onBack}/>;}

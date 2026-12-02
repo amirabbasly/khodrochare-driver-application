@@ -12,6 +12,7 @@ const loadDateFormatter = new Intl.DateTimeFormat("fa-IR", { timeZone: "Asia/Teh
 export function toLoad(request: AvailableRequest & Partial<AssistanceRequest>): LoadOffer {
   const createdAt = new Date(request.createdAt);
   return {
+    reservationRequiredToman: request.reservationRequiredToman,
     driverCommissionConfirmedAt: request.driverCommissionConfirmedAt,
     operationsStartedAt: request.operationsStartedAt,paymentMethod:request.payment?.method, paymentStatus: request.payment?.status, gatewayPaid: request.payment?.status === "VERIFIED" && !!request.payment.checkouts?.length, finalAmountToman: request.payment?.amountToman,
     expiresAt: request.status === "PENDING" && Number.isFinite(createdAt.getTime()) ? new Date(createdAt.getTime() + PENDING_LIFETIME_MS).toISOString() : undefined,

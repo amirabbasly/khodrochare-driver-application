@@ -63,6 +63,7 @@ export type PartCategory = {
 };
 
 export type LoadOffer = {
+  reservationRequiredToman?:number;
   expiresAt?: string;
   driverCommissionConfirmedAt?: string | null;
   operationsStartedAt?: string | null;
@@ -71,7 +72,7 @@ export type LoadOffer = {
   service?: string;
   partsQuoteToman?: number | null;
   partsApprovedToman?: number | null;
-  serverStatus?: "PENDING" | "ACCEPTED" | "ARRIVED" | "COMPLETED" | "CANCELLED" | "EXPIRED";
+  serverStatus?: "AWAITING_RESERVATION" | "PENDING" | "ACCEPTED" | "ARRIVED" | "COMPLETED" | "CANCELLED" | "EXPIRED";
   priceKnown?: boolean;
   id: string;
   customer: string;

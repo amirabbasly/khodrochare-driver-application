@@ -10,7 +10,7 @@ import "@/components/driver/service-picker.css";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { api, clearSession, latinDigits, login, register, saveSession, normalizePhone, uploadDocument, errorMessage } from "@/lib/api";
+import { api, clearSession, latinDigits, register, saveSession, normalizePhone, uploadDocument, errorMessage } from "@/lib/api";
 import { BrandLogo, Icon } from "@/components/Icons";
 import { ServiceIllustration } from "@/components/ServiceIllustration";
 import { IranFlag, providerServices, vehicleSuggestions } from "@/components/driver/shared";
@@ -346,59 +346,7 @@ function DocumentUpload({
   );
 }
 
-export function LoginScreen() {
-  const router = useRouter();
-  const {authenticate} = useSessionState();
-  const [username, setUsername] = useState("");
-  const [password, setPassword] = useState("");
-  const [passwordVisible, setPasswordVisible] = useState(false);
-  const [remember, setRemember] = useState(true);
-  const [error, setError] = useState("");
-  const [notice, setNotice] = useState("");
-
-  const [busy, setBusy] = useState(false);
-  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (busy) return;
-    setError(""); setNotice(""); setBusy(true);
-    try {
-      const session = await login(username, password, remember);
-      saveSession(session, remember);
-      authenticate(session.user);
-      router.replace("/home");
-    } catch (error) { setError(errorMessage(error)); }
-    finally { setBusy(false); }
-  }
-
-  return (
-    <main className="auth-page" dir="rtl">
-      <div className="auth-layout">
-        <section className="auth-form-panel" aria-labelledby="login-heading">
-          <div className="auth-mobile-brand"><BrandLogo /></div>
-          <div className="auth-heading">
-            <span className="auth-kicker auth-kicker--light">خودرو چاره، همیشه کنارته</span>
-            <h1 id="login-heading">خوش برگشتی</h1>
-            <p>برای ادامه، وارد حساب کاربری‌ات شو.</p>
-          </div>
-          <form className="auth-form" onSubmit={handleSubmit}>
-            <Field label="شماره تماس" name="username" value={username} onChange={setUsername} placeholder="۰۹۱۲۳۴۵۶۷۸۹" autoComplete="username" inputMode="tel" minLength={3} maxLength={32} ltr />
-            <Field label="رمز عبور" name="password" type="password" value={password} onChange={setPassword} placeholder="رمز عبورت را وارد کن" autoComplete="current-password" minLength={6} showToggle visible={passwordVisible} onToggle={() => setPasswordVisible((current) => !current)} />
-            <div className="form-options">
-              <label className="check-label"><input type="checkbox" checked={remember} onChange={(event) => setRemember(event.target.checked)} /><span className="custom-check"><Icon name="check" size={12} /></span><span>مرا به خاطر بسپار</span></label>
-              <button type="button" className="auth-inline-link" onClick={() => router.push("/login-otp")}>ورود با کد یک بار مصرف</button>
-            </div>
-            {error && <p className="form-error" role="alert">{error}</p>}
-            {notice && <p className="form-notice" role="status">{notice}</p>}
-            <button className="primary-button auth-submit" type="submit" disabled={busy} aria-busy={busy}>ورود به حساب <Icon name="arrow-left" size={18} /></button>
-          </form>
-          <p className="auth-switch"><Link href="/forgot-password">فراموشی رمز عبور</Link></p><p className="auth-switch">حساب کاربری نداری؟ <Link href="/register">ثبت‌نام ناوگان</Link></p>
-          <p className="auth-legal">با ورود، <a href="#terms">قوانین و مقررات خودرو چاره</a> را می‌پذیری.</p>
-        </section>
-        <AuthVisual />
-      </div>
-    </main>
-  );
-}
+export function LoginScreen() { return <DriverOtpScreen/>; }
 
 function ExtraDocumentUpload({label,file,onChange}:{label:string;file:File|null;onChange:(file:File|null)=>void}){
  const [preview,setPreview]=useState(''),url=useRef('');
@@ -432,6 +380,7 @@ export function RegisterScreen() {
   const [vehicleEvidenceType,setVehicleEvidenceType]=useState('VEHICLE_CARD');
   const [error, setError] = useState("");
 
+  useEffect(()=>{try{const raw=sessionStorage.getItem('khodrochare_driver_registration_otp_v1');if(!raw)return;const proof=JSON.parse(raw);if(Date.parse(proof.expiresAt)<=Date.now()){sessionStorage.removeItem('khodrochare_driver_registration_otp_v1');return;}if(!/^09\d{9}$/.test(proof.phone)||!/^\d{6}$/.test(proof.code))return;setPhone(proof.phone);setChallenge({challengeId:proof.challengeId,phone:proof.phone,retryAt:proof.retryAt});setCode(proof.code);setCodeNotice('شماره همراه شما تأیید شد. ثبت‌نام ناوگان را تکمیل کنید.');}catch{sessionStorage.removeItem('khodrochare_driver_registration_otp_v1');}},[]);
   useEffect(() => {
     return () => {
       if (docPreview.startsWith("blob:")) URL.revokeObjectURL(docPreview);
@@ -507,6 +456,7 @@ export function RegisterScreen() {
       const vehicleOwnershipDocument=extraDocs.vehicleOwnershipDocument?await uploadDocument(extraDocs.vehicleOwnershipDocument):undefined;
       const codes: Record<string, string> = { repair: "REPAIR", transport: "TOWING", carwash: "MOBILE_CARWASH", maintenance: "PERIODIC_SERVICE", inspection: "INSPECTION" };
       const session = await register({ activityCity:activityCity.trim(),activityDistrict:activityDistrict.trim(),challengeId: challenge!.challengeId, code: latinDigits(code), fullName: name.trim(), phone: normalizedPhone, password, nationalId: nationalCode, vehicleType: vehicleType.trim(), vehiclePlate: `${plate.two} ${plate.letter} ${plate.three} - ${plate.province}`, services: services.map(id => codes[id]), identityDocument,noDrivingLicense,drivingLicense,vehicleOwnershipDocument,vehicleEvidenceType });
+      sessionStorage.removeItem('khodrochare_driver_registration_otp_v1');
       saveSession(session, true);
       setRegistered(session);
     } catch (error) { setError(errorMessage(error)); }
@@ -624,7 +574,7 @@ export function RegisterScreen() {
             <section className="register-section register-section--account">
               <div className="register-section-head">
                 <span className="register-step">۵</span>
-                <div><strong>اطلاعات ورود</strong><small>با این شماره و رمز، وارد حساب می‌شوی.</small></div>
+                <div><strong>اطلاعات ورود</strong><small>شماره همراه را تأیید کن؛ ورود به حساب با کد تأیید انجام می‌شود.</small></div>
               </div>
               <div className="register-grid">
                 <Field label="شماره تماس" name="phone" type="tel" value={phone} onChange={setPhone} placeholder="۰۹۱۲۳۴۵۶۷۸۹" autoComplete="tel" inputMode="tel" minLength={10} maxLength={16} ltr />
@@ -657,12 +607,13 @@ export function RegisterScreen() {
   );
 }
 
-export function DriverOtpScreen({ reset = false }: { reset?: boolean }) {
- const router = useRouter(), { authenticate } = useSessionState();
- const [phone,setPhone]=useState(""),[code,setCode]=useState(""),[password,setPassword]=useState(""),[confirm,setConfirm]=useState(""),[challenge,setChallenge]=useState<{challengeId:string;retryAfterSeconds:number}|null>(null),[retryAt,setRetryAt]=useState(0),[busy,setBusy]=useState(false),[error,setError]=useState(""),[done,setDone]=useState(false);
- async function send() { if(busy)return; if(Date.now()<retryAt){setError("برای ارسال دوباره یک دقیقه صبر کنید.");return;} setBusy(true);setError("");try{const result=await api<{challengeId:string;retryAfterSeconds:number}>("/auth/drivers/otp/request",{auth:false,method:"POST",body:{phone:normalizePhone(phone),purpose:reset?"RESET_PASSWORD":"LOGIN"}});setChallenge(result);setCode("");setRetryAt(Date.now()+result.retryAfterSeconds*1000);}catch(e){setError(errorMessage(e));}finally{setBusy(false);} }
- async function submit(event:FormEvent){event.preventDefault();if(!challenge){await send();return;}if(busy)return;if(reset&&password!==confirm){setError("رمز عبور و تکرار آن یکسان نیستند.");return;}setBusy(true);setError("");try{if(reset){await api("/auth/drivers/password/reset",{auth:false,method:"POST",body:{challengeId:challenge.challengeId,code:latinDigits(code),password}});clearSession();window.dispatchEvent(new Event("khodrochare:unauthorized"));setPassword("");setConfirm("");setCode("");setDone(true);}else{const session=await api<import("@/lib/api").Session>("/auth/drivers/otp/verify",{auth:false,method:"POST",body:{challengeId:challenge.challengeId,code:latinDigits(code),remember:true}});saveSession(session,true);authenticate(session.user);router.replace("/home");}}catch(e){setError(errorMessage(e));}finally{setBusy(false);}}
- return <main className="auth-page" dir="rtl"><div className="auth-layout"><section className="auth-form-panel"><h1>{reset?"فراموشی رمز عبور":"ورود با کد فعال‌سازی"}</h1><p>ابتدا باید ثبت‌نام ناوگان را تکمیل کرده باشید.</p>{done?<p role="status">رمز عبور با موفقیت تغییر کرد.</p>:<form className="auth-form" onSubmit={submit}>
- {!challenge?<Field label="شماره همراه" name="otp-phone" value={phone} onChange={setPhone} placeholder="۰۹۱۲۳۴۵۶۷۸۹" inputMode="tel" autoComplete="tel" ltr/>:<><p dir="ltr">{normalizePhone(phone)}</p><button type="button" className="auth-inline-link" disabled={busy} onClick={()=>{setChallenge(null);setCode("");setError("");}}>ویرایش شماره</button><Field label="کد فعال‌سازی" name="otp-code" value={code} onChange={v=>setCode(latinDigits(v).replace(/\D/g,"").slice(0,6))} placeholder="کد ۶ رقمی" inputMode="numeric" autoComplete="one-time-code" minLength={6} maxLength={6} ltr/>{reset&&<><Field label="رمز عبور جدید" name="new-password" type="password" value={password} onChange={setPassword} placeholder="حداقل ۸ کاراکتر" minLength={8} autoComplete="new-password"/><Field label="تکرار رمز عبور" name="confirm-password" type="password" value={confirm} onChange={setConfirm} placeholder="تکرار رمز عبور جدید" minLength={8} autoComplete="new-password"/></>}<p>کد تأیید ۵ دقیقه اعتبار دارد.</p><button type="button" className="auth-inline-link" disabled={busy} onClick={()=>void send()}>ارسال دوباره کد</button></>}
- {error&&<p className="form-error" role="alert">{error}</p>}<button className="primary-button auth-submit" disabled={busy} type="submit">{busy?"در حال بررسی…":!challenge?"دریافت کد تأیید":reset?"ذخیره رمز عبور":"تأیید و ورود"}</button></form>}<p className="auth-switch"><Link href="/">ورود با رمز عبور</Link> · <Link href="/register">ثبت‌نام ناوگان</Link></p></section><AuthVisual/></div></main>;
+export function DriverOtpScreen({reset=false}:{reset?:boolean}){
+ const router=useRouter(),{authenticate,status,user}=useSessionState();
+ const[phone,setPhone]=useState(''),[code,setCode]=useState(''),[password,setPassword]=useState(''),[confirm,setConfirm]=useState(''),[remember,setRemember]=useState(true),[challenge,setChallenge]=useState<{challengeId:string;retryAfterSeconds:number;expiresInSeconds:number}|null>(null),[retryAt,setRetryAt]=useState(0),[expiresAt,setExpiresAt]=useState(''),[tick,setTick]=useState(0),[busy,setBusy]=useState(false),[error,setError]=useState(''),[done,setDone]=useState(false);const lock=useRef(false);
+ useEffect(()=>{if(!reset&&status==='authenticated'&&user)router.replace('/home');},[reset,status,user,router]);
+ useEffect(()=>{if(!challenge||done)return;const timer=setInterval(()=>setTick(Date.now()),1000);return()=>clearInterval(timer);},[challenge,done]);
+ const seconds=Math.max(0,Math.ceil((retryAt-tick)/1000));
+ async function send(){if(lock.current)return;const normalized=normalizePhone(phone);if(!/^09\d{9}$/.test(normalized)){setError('شماره همراه معتبر وارد کنید.');return;}if(Date.now()<retryAt){setError('برای ارسال دوباره یک دقیقه صبر کنید.');return;}lock.current=true;setBusy(true);setError('');try{const result=await api<{challengeId:string;retryAfterSeconds:number;expiresInSeconds:number}>('/auth/drivers/otp/request',{auth:false,method:'POST',body:{phone:normalized,purpose:reset?'RESET_PASSWORD':'REGISTER'}});setPhone(normalized);setChallenge(result);setCode('');const now=Date.now();setTick(now);setRetryAt(now+result.retryAfterSeconds*1000);setExpiresAt(new Date(now+(result.expiresInSeconds||300)*1000).toISOString());}catch(e){setError(errorMessage(e));}finally{lock.current=false;setBusy(false);}}
+ async function submit(event:FormEvent){event.preventDefault();if(!challenge){await send();return;}if(lock.current)return;if(reset&&password!==confirm){setError('رمز عبور و تکرار آن یکسان نیستند.');return;}lock.current=true;setBusy(true);setError('');try{if(reset){await api('/auth/drivers/password/reset',{auth:false,method:'POST',body:{challengeId:challenge.challengeId,code:latinDigits(code),password}});clearSession();window.dispatchEvent(new Event('khodrochare:unauthorized'));setPassword('');setConfirm('');setCode('');setDone(true);}else{const result=await api<Session|{registrationRequired:true;phone:string;challengeId:string;expiresAt:string;retryAfterSeconds:number}>('/auth/drivers/otp/verify',{auth:false,method:'POST',body:{challengeId:challenge.challengeId,code:latinDigits(code),remember,access:true}});if('registrationRequired' in result){sessionStorage.setItem('khodrochare_driver_registration_otp_v1',JSON.stringify({phone:result.phone,challengeId:result.challengeId,code:latinDigits(code),expiresAt:result.expiresAt||expiresAt,retryAt}));router.replace('/register');return;}sessionStorage.removeItem('khodrochare_driver_registration_otp_v1');saveSession(result,remember);authenticate(result.user);router.replace('/home');}}catch(e){setError(errorMessage(e));}finally{lock.current=false;setBusy(false);}}
+ return <main className="auth-page" dir="rtl"><div className="auth-layout"><section className="auth-form-panel"><div className="auth-mobile-brand"><BrandLogo/></div><div className="auth-heading"><span className="auth-kicker auth-kicker--light">ورود امن به سفیران خودرو چاره</span><h1>{reset?'فراموشی رمز عبور':'ورود با کد تأیید'}</h1><p>{reset?'شماره همراه حساب خود را وارد کنید.':challenge?`کد پیامک‌شده به ${phone} را وارد کنید.`:'شماره همراه را وارد کنید؛ پس از تأیید کد، وارد حساب می‌شوید یا ثبت‌نام ناوگان را تکمیل می‌کنید.'}</p></div>{done?<><p role="status">رمز عبور با موفقیت تغییر کرد.</p><Link href="/" className="primary-button">ورود با کد تأیید</Link></>:<form className="auth-form" onSubmit={submit}>{!challenge?<Field label="شماره همراه" name="otp-phone" value={phone} onChange={setPhone} placeholder="۰۹۱۲۳۴۵۶۷۸۹" inputMode="tel" autoComplete="tel" minLength={10} maxLength={16} ltr/>:<><div className="otp-phone-summary"><span dir="ltr">{phone}</span><button type="button" className="auth-inline-link" disabled={busy} onClick={()=>{setChallenge(null);setCode('');setError('');setRetryAt(0);}}>ویرایش شماره</button></div><Field label="کد تأیید" name="otp-code" value={code} onChange={value=>setCode(latinDigits(value).replace(/\D/g,'').slice(0,6))} placeholder="کد ۶ رقمی" inputMode="numeric" autoComplete="one-time-code" minLength={6} maxLength={6} pattern="[0-9]{6}" ltr/>{reset&&<><Field label="رمز عبور جدید" name="new-password" type="password" value={password} onChange={setPassword} placeholder="حداقل ۸ کاراکتر" minLength={8} autoComplete="new-password"/><Field label="تکرار رمز عبور" name="confirm-password" type="password" value={confirm} onChange={setConfirm} placeholder="تکرار رمز عبور جدید" minLength={8} autoComplete="new-password"/></>}<p className="otp-help">کد تأیید ۵ دقیقه اعتبار دارد.</p><button type="button" className="auth-inline-link" disabled={busy||seconds>0} onClick={()=>void send()}>ارسال دوباره کد{seconds>0?` (${seconds.toLocaleString('fa-IR')} ثانیه)`:''}</button></>}{!reset&&<label className="check-label"><input type="checkbox" checked={remember} onChange={event=>setRemember(event.target.checked)}/><span>مرا به خاطر بسپار</span></label>}{error&&<p className="form-error" role="alert">{error}</p>}<button className="primary-button auth-submit" disabled={busy} type="submit">{busy?'در حال بررسی…':!challenge?'دریافت کد تأیید':reset?'ذخیره رمز عبور':'تأیید و ورود'}</button></form>}{reset&&<p className="auth-switch"><Link href="/">بازگشت به ورود با کد تأیید</Link></p>}</section><AuthVisual/></div></main>;
 }

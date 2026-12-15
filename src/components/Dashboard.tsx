@@ -331,7 +331,7 @@ export default function Dashboard() {
       </nav>
 
       <button className={`availability-fab${ready ? " is-on" : ""}`} type="button" role="switch" aria-checked={ready} onClick={toggleReady} aria-label={ready ? "خاموش کردن دریافت بار" : "روشن کردن دریافت بار"}>
-        <Icon name="power" size={22} />
+        <Icon name="location" size={23} />
         <span>{ready ? "روشن" : "خاموش"}</span>
       </button>
 

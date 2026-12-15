@@ -10045,5 +10045,6 @@
 .availability-fab.is-on{background:#f4bd35;box-shadow:0 8px 24px #bc861d55}
 .availability-fab:active{transform:scale(.96)}
 .availability-fab:focus-visible{outline:3px solid #26355d;outline-offset:3px}
+.app-frame>.bottom-nav{padding-right:82px;padding-left:12px}
 @media(min-width:900px){.availability-fab{right:max(28px,calc((100vw - 660px)/2 + 10px));bottom:calc(16px + 50px)}}
 @media(prefers-reduced-motion:reduce){.availability-fab{transition:none}}

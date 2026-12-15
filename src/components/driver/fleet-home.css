@@ -4,6 +4,7 @@
 
 /* Make the map the visual content of the latest-load panel while keeping its action buttons. */
 .home-content>.load-hero .lh-panel-head{min-height:0;justify-content:flex-end;padding:0 14px}
+.home-content>.load-hero{height:calc(100dvh - 210px);min-height:520px}
 .home-content>.load-hero .lh-panel-head>:not(.lh-link){display:none}
 .home-content>.load-hero .lh-top-empty{display:none}
 .home-content>.load-hero .load-request{gap:0}
@@ -14,4 +15,4 @@
 .home-content>.load-hero .load-map-badge,
 .home-content>.load-hero .load-request-timer{display:none!important}
 .home-content>.load-hero .load-request-actions{padding:0 14px 14px}
-@media(max-width:680px){.home-content>.load-hero .load-request-map{min-height:calc(100dvh - 270px);margin:0 10px 10px}.home-content>.load-hero .load-request-actions{padding:0 10px 10px}}
+@media(max-width:680px){.home-content>.load-hero{height:calc(100dvh - 200px);min-height:480px}.home-content>.load-hero .load-request-map{min-height:calc(100dvh - 270px);margin:0 10px 10px}.home-content>.load-hero .load-request-actions{padding:0 10px 10px}}

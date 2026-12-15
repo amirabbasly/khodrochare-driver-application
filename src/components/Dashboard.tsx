@@ -330,6 +330,11 @@ export default function Dashboard() {
         ))}
       </nav>
 
+      <button className={`availability-fab${ready ? " is-on" : ""}`} type="button" role="switch" aria-checked={ready} onClick={toggleReady} aria-label={ready ? "خاموش کردن دریافت بار" : "روشن کردن دریافت بار"}>
+        <Icon name="power" size={22} />
+        <span>{ready ? "روشن" : "خاموش"}</span>
+      </button>
+
       <div className={`drawer-backdrop${drawerOpen ? " is-visible" : ""}`} onClick={() => setDrawerOpen(false)} aria-hidden="true" />
       <aside className={`app-drawer${drawerOpen ? " is-open" : ""}`} aria-label="منوی اصلی" aria-hidden={!drawerOpen}>
         <div className="drawer-header">
@@ -342,10 +347,6 @@ export default function Dashboard() {
             </div>
           </div>
           <button type="button" className="drawer-close" onClick={() => setDrawerOpen(false)} aria-label="بستن منو"><Icon name="close" size={18} /></button>
-          <button className={`drawer-ready-toggle${ready ? " is-on" : ""}`} type="button" role="switch" aria-checked={ready} onClick={toggleReady} aria-label={ready ? "خاموش کردن آمادگی دریافت بار" : "روشن کردن آمادگی دریافت بار"}>
-            <span className="drawer-ready-toggle-copy"><Icon name="power" size={18} /><span><strong>آمادگی دریافت بار</strong><small>{ready ? "روشن" : "خاموش"}</small></span></span>
-            <span className="drawer-ready-track" aria-hidden="true"><i /></span>
-          </button>
           <div className="drawer-header-glow" />
         </div>
         <div className="drawer-content">

@@ -10017,20 +10017,6 @@
   }
 }
 
-/* Availability control moved from the header into the navigation drawer. */
-.drawer-ready-toggle { display:flex; align-items:center; justify-content:space-between; gap:16px; width:100%; min-height:56px; margin-top:11px; padding:9px 12px; border:1px solid rgba(255,255,255,.14); border-radius:16px; color:#f4f6ff; background:rgba(255,255,255,.07); text-align:right; cursor:pointer; }
-.drawer-ready-toggle-copy { display:flex; align-items:center; gap:10px; }
-.drawer-ready-toggle-copy > svg { color:#bbc6ff; }
-.drawer-ready-toggle-copy > span { display:grid; gap:3px; }
-.drawer-ready-toggle-copy strong { font-size:12px; }
-.drawer-ready-toggle-copy small { color:#c1c8e6; font-size:11px; }
-.drawer-ready-track { position:relative; width:46px; height:26px; flex:none; border:1px solid #8490a4; border-radius:99px; background:#687283; transition:background .2s,border-color .2s; }
-.drawer-ready-track i { position:absolute; top:3px; right:3px; width:18px; height:18px; border-radius:50%; background:#fff; transition:transform .2s; }
-.drawer-ready-toggle.is-on { border-color:#79d4b4; background:rgba(75,190,144,.15); }
-.drawer-ready-toggle.is-on .drawer-ready-track { border-color:#35b78a; background:#35b78a; }
-.drawer-ready-toggle.is-on .drawer-ready-track i { transform:translateX(-20px); }
-.drawer-ready-toggle:focus-visible { outline:3px solid #c6cdfa; outline-offset:3px; }
-
 /* Service offers put the map first and keep their existing details and actions below. */
 @media (max-width:700px) {
   .load-request { display:flex; flex-direction:column; gap:10px; }
@@ -10051,3 +10037,13 @@
   .job-page .job-card { order:-1; position:relative; z-index:2; margin:-22px -4px 0; padding:18px 14px; border-radius:26px 26px 18px 18px; }
   .job-page .job-timeline { order:1; margin-top:12px; }
 }
+
+/* Readiness control sits at the right edge of the floating bottom navigation. */
+.availability-fab{position:fixed;z-index:48;right:max(22px,calc((100vw - 660px)/2 + 10px));bottom:calc(58px + env(safe-area-inset-bottom));width:62px;height:68px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border:0;border-radius:32px;background:#f5bd38;color:#fff;box-shadow:0 8px 22px #b17a1e4a;cursor:pointer;transition:transform .18s,background .18s,box-shadow .18s}
+.availability-fab svg{flex:none;stroke-width:1.9}
+.availability-fab span{font-size:10px;line-height:1.2;font-weight:800}
+.availability-fab.is-on{background:#f4bd35;box-shadow:0 8px 24px #bc861d55}
+.availability-fab:active{transform:scale(.96)}
+.availability-fab:focus-visible{outline:3px solid #26355d;outline-offset:3px}
+@media(min-width:900px){.availability-fab{right:max(28px,calc((100vw - 660px)/2 + 10px));bottom:calc(16px + 50px)}}
+@media(prefers-reduced-motion:reduce){.availability-fab{transition:none}}

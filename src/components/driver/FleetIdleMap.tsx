@@ -13,5 +13,5 @@ export function FleetIdleMap(){
   read();void locate();const timer=setInterval(read,5000);const visible=()=>{if(document.visibilityState==='visible')void locate();};window.addEventListener('khodrochare:location',receive);window.addEventListener('khodrochare:location-unavailable',unavailable);document.addEventListener('visibilitychange',visible);
   return()=>{disposed=true;clearInterval(timer);window.removeEventListener('khodrochare:location',receive);window.removeEventListener('khodrochare:location-unavailable',unavailable);document.removeEventListener('visibilitychange',visible);};
  },[]);
- return <div className="fleet-idle-map"><LoadRequestMap lat={point?.latitude??35.6892} lng={point?.longitude??51.389} label={point?'شما':'نمای کلی شهر؛ موقعیت شما مشخص نیست'} showMarker={Boolean(point)}/><div className="fleet-map-caption">{point?'موقعیت فعلی شما؛ منتظر بار جدید باشید':'برای نمایش محدوده خود، موقعیت مکانی را فعال کنید'}{!point&&<button type="button" onClick={()=>window.dispatchEvent(new CustomEvent('khodrochare:request-location',{detail:{manual:true}}))}>فعال کردن موقعیت مکانی</button>}</div></div>;
+ return <div className="fleet-idle-map"><LoadRequestMap lat={point?.latitude??35.6892} lng={point?.longitude??51.389} label={point?'شما':''} showMarker={Boolean(point)}/></div>;
 }

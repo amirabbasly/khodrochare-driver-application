@@ -18,7 +18,7 @@ import {NotificationPermission} from './NotificationPermission';
 import {UnfinishedRequestNotice,useUnfinishedRequest} from './UnfinishedRequestNotice';
 import { useDriverFeed } from "@/lib/use-driver-feed";
 import { BrandLogo, Icon, type IconName } from "@/components/Icons";
-import { HomeView, FleetServicesView } from "@/components/driver/HomeView";
+import { HomeView } from "@/components/driver/HomeView";
 import { IranShahrView } from "@/components/driver/IranShahrView";
 import { JobView, LoadsView, MaintenanceView, ReadinessView } from "@/components/driver/OpsViews";
 import { PartsView, TechView } from "@/components/driver/StoreViews";
@@ -38,7 +38,6 @@ const READY_KEY = "khodrochare_readiness_v2";
 const bottomItems: { label: string; view: View; icon: IconName }[] = [
   { label: "خانه", view: "home", icon: "home" },
   { label: "کیف پول", view: "wallet", icon: "wallet" },
-  { label: "خدمات دیگر", view: "fleetServices", icon: "market" },
   { label: "پروفایل", view: "profile", icon: "user" },
 ];
 
@@ -156,7 +155,7 @@ export default function Dashboard() {
   function showPendingFeature() { setDrawerOpen(false); if(user?.verificationStatus!=="APPROVED"){setVerificationOpen(true);return;} setPendingFeatureOpen(true); }
 
   function navigate(next: View) {
-    if (!["home","fleetServices","loads","profile","documents","vehicles","support","readiness","job","diagnostic","wallet"].includes(next)&&user?.verificationStatus!=="APPROVED"){setDrawerOpen(false);setVerificationOpen(true);return;}
+    if (!["home","loads","profile","documents","vehicles","support","readiness","job","diagnostic","wallet"].includes(next)&&user?.verificationStatus!=="APPROVED"){setDrawerOpen(false);setVerificationOpen(true);return;}
     if (unfinishedViews.has(next)) { showPendingFeature(); return; }
 
     setView(next);
@@ -239,7 +238,6 @@ export default function Dashboard() {
         />
       );
       break;
-    case "fleetServices": content=<FleetServicesView onNavigate={navigate} onOpenPart={openPart} onOpenService={openService} onPendingFeature={showPendingFeature}/>;break;
     case "diagnostic": content=<DiagnosticOffer onBack={()=>navigate("home")}/>;break;
     case "market": content=<MarketStore onBack={()=>navigate("home")}/>;break;
     case "wallet": content = <WalletPanel onBack={() => navigate("home")} />; break;
@@ -310,17 +308,6 @@ export default function Dashboard() {
           </div>
           <button className="header-brand-button" type="button" onClick={() => navigate("home")} aria-label="بازگشت به خانه"><BrandLogo compact /></button>
           <div className="header-meta">
-            <button
-              className={`header-ready-switch${ready ? " is-on" : ""}`}
-              type="button"
-              role="switch"
-              aria-checked={ready}
-              onClick={toggleReady}
-              aria-label={ready ? "آمادگی دریافت بار روشن است؛ خاموش کردن" : "آمادگی دریافت بار خاموش است؛ روشن کردن"}
-              title={ready ? "آمادگی دریافت بار: روشن" : "آمادگی دریافت بار: خاموش"}
-            >
-              <span className="header-ready-icon"><Icon name="power" size={19} /></span>
-            </button>
             <button className="notification-button" type="button" onClick={() => navigate("notifications")} aria-label="اعلان‌ها"><Icon name="bell" size={20} /><i /></button>
           </div>
         </div>
@@ -355,7 +342,10 @@ export default function Dashboard() {
             </div>
           </div>
           <button type="button" className="drawer-close" onClick={() => setDrawerOpen(false)} aria-label="بستن منو"><Icon name="close" size={18} /></button>
-          <div className={`drawer-ready${ready ? " is-on" : ""}`}><i />{ready ? "آمادگی دریافت بار فعال است" : "آمادگی دریافت بار غیرفعال است"}</div>
+          <button className={`drawer-ready-toggle${ready ? " is-on" : ""}`} type="button" role="switch" aria-checked={ready} onClick={toggleReady} aria-label={ready ? "خاموش کردن آمادگی دریافت بار" : "روشن کردن آمادگی دریافت بار"}>
+            <span className="drawer-ready-toggle-copy"><Icon name="power" size={18} /><span><strong>آمادگی دریافت بار</strong><small>{ready ? "روشن" : "خاموش"}</small></span></span>
+            <span className="drawer-ready-track" aria-hidden="true"><i /></span>
+          </button>
           <div className="drawer-header-glow" />
         </div>
         <div className="drawer-content">

@@ -245,7 +245,7 @@ export function JobView({
   }
 
   return (
-    <div className="subpage">
+    <div className="subpage job-page">
       <PageTitle
         title={repair ? load.service==='PERIODIC_SERVICE'?"سرویس دوره‌ای در محل":"عملیات امداد خودرو" : load.status === "done" ? "جزئیات بار تحویل‌شده" : "بار در حال انجام"}
         subtitle={`${load.from} به ${load.to} · ${load.customer}`}

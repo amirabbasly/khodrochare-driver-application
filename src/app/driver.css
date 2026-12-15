@@ -10039,10 +10039,10 @@
 }
 
 /* Readiness control sits at the right edge of the floating bottom navigation. */
-.availability-fab{position:fixed;z-index:48;right:max(22px,calc((100vw - 660px)/2 + 10px));bottom:calc(58px + env(safe-area-inset-bottom));width:62px;height:68px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border:0;border-radius:32px;background:#f5bd38;color:#fff;box-shadow:0 8px 22px #b17a1e4a;cursor:pointer;transition:transform .18s,background .18s,box-shadow .18s}
+.availability-fab{position:fixed;z-index:48;right:max(22px,calc((100vw - 660px)/2 + 10px));bottom:calc(58px + env(safe-area-inset-bottom));width:66px;height:76px;padding:0 0 9px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:0;border-radius:50%;clip-path:polygon(50% 100%,15% 58%,5% 46%,0 32%,4% 18%,15% 7%,31% 1%,50% 0,69% 1%,85% 7%,96% 18%,100% 32%,95% 46%,85% 58%);background:#df4b4b;color:#fff;filter:drop-shadow(0 8px 9px #8d2e2e4a);cursor:pointer;transition:transform .18s,background .18s,filter .18s}
 .availability-fab svg{flex:none;stroke-width:1.9}
 .availability-fab span{font-size:10px;line-height:1.2;font-weight:800}
-.availability-fab.is-on{background:#f4bd35;box-shadow:0 8px 24px #bc861d55}
+.availability-fab.is-on{background:#f5bd38;filter:drop-shadow(0 8px 9px #bc861d55)}
 .availability-fab:active{transform:scale(.96)}
 .availability-fab:focus-visible{outline:3px solid #26355d;outline-offset:3px}
 .app-frame>.bottom-nav{padding-right:82px;padding-left:12px}

@@ -285,7 +285,7 @@ function DocumentUpload({
         <input
           ref={inputRef}
           type="file"
-          accept="image/png,image/jpeg"
+          accept="image/*"
           hidden
           onChange={(event) => {
             handleFiles(event.target.files);
@@ -337,7 +337,7 @@ function DocumentUpload({
           <>
             <span className="doc-upload-icon"><Icon name="upload" size={22} /></span>
             <strong>تصویر مدرک را اینجا رها کن</strong>
-            <small>یا برای انتخاب فایل کلیک کن · JPG یا PNG تا ۵ مگابایت</small>
+            <small>یا برای انتخاب فایل کلیک کن · تصویر تا ۲۵ مگابایت؛ کم‌حجم‌سازی خودکار</small>
             <span className="doc-upload-cta">انتخاب فایل <Icon name="plus" size={13} /></span>
           </>
         )}
@@ -380,6 +380,8 @@ export function RegisterScreen() {
   const [extraDocs,setExtraDocs]=useState<Record<string,File|null>>({birthCertificate:null,drivingLicense:null,vehicleOwnershipDocument:null});
   const [vehicleEvidenceType,setVehicleEvidenceType]=useState('VEHICLE_CARD');
   const [error, setError] = useState("");
+  const [uploadNotice,setUploadNotice] = useState("");
+  const uploadedDocuments = useRef(new WeakMap<File, {promise:ReturnType<typeof uploadDocument>;createdAt:number}>());
 
   useEffect(()=>{try{const raw=sessionStorage.getItem('khodrochare_driver_registration_otp_v1');if(!raw)return;const proof=JSON.parse(raw);if(Date.parse(proof.expiresAt)<=Date.now()){sessionStorage.removeItem('khodrochare_driver_registration_otp_v1');return;}if(!/^09\d{9}$/.test(proof.phone)||!/^\d{6}$/.test(proof.code))return;setPhone(proof.phone);setChallenge({challengeId:proof.challengeId,phone:proof.phone,retryAt:proof.retryAt});setCode(proof.code);setCodeNotice('شماره همراه شما تأیید شد. ثبت‌نام ناوگان را تکمیل کنید.');}catch{sessionStorage.removeItem('khodrochare_driver_registration_otp_v1');}},[]);
   useEffect(() => {
@@ -389,9 +391,9 @@ export function RegisterScreen() {
   }, [docPreview]);
 
   function pickDocument(file: File) {
-    if (!["image/jpeg", "image/png"].includes(file.type)) { setError("فقط تصویر JPG یا PNG قابل ارسال است."); return; }
-    if (file.size > 5 * 1024 * 1024) {
-      setError("حجم تصویر مدرک نباید بیشتر از ۵ مگابایت باشد.");
+    if (!file.type.startsWith("image/")) { setError("یک عکس از مدرک انتخاب کنید؛ فایل PDF یا سند متنی پذیرفته نمی‌شود."); return; }
+    if (file.size > 25 * 1024 * 1024) {
+      setError("حجم عکس اصلی بیشتر از ۲۵ مگابایت است؛ عکس کم‌حجم‌تری انتخاب کنید.");
       return;
     }
     if (docPreview.startsWith("blob:")) URL.revokeObjectURL(docPreview);
@@ -451,17 +453,30 @@ export function RegisterScreen() {
     try {
       if (!challenge || challenge.phone !== normalizedPhone || !/^\d{6}$/.test(latinDigits(code))) throw new Error("کد تأیید شماره همراه را دریافت و وارد کنید.");
       const files=[docFile,...(!noDrivingLicense&&extraDocs.drivingLicense?[extraDocs.drivingLicense]:[]),...(extraDocs.vehicleOwnershipDocument?[extraDocs.vehicleOwnershipDocument]:[])];
-      for(const file of files)if(!['image/jpeg','image/png'].includes(file.type)||file.size===0||file.size>5*1024*1024)throw new Error('هر مدرک باید تصویر JPG یا PNG و حداکثر ۵ مگابایت باشد.');
-      const identityDocument=await uploadDocument(docFile);
-      const drivingLicense=!noDrivingLicense&&extraDocs.drivingLicense?await uploadDocument(extraDocs.drivingLicense):undefined;
-      const vehicleOwnershipDocument=extraDocs.vehicleOwnershipDocument?await uploadDocument(extraDocs.vehicleOwnershipDocument):undefined;
+      for(const file of files)if(!file.type.startsWith('image/')||file.size===0||file.size>25*1024*1024)throw new Error('هر مدرک باید یک تصویر تا ۲۵ مگابایت باشد؛ فایل PDF پذیرفته نمی‌شود.');
+      setUploadNotice('در حال کم‌حجم‌سازی و ارسال مدارک…');
+      const getReference=(file:File)=>{
+        const cached=uploadedDocuments.current.get(file);
+        if(cached&&Date.now()-cached.createdAt<23*60*60*1000)return cached.promise;
+        const pending=uploadDocument(file);
+        uploadedDocuments.current.set(file,{promise:pending,createdAt:Date.now()});
+        void pending.catch(()=>uploadedDocuments.current.delete(file));
+        return pending;
+      };
+      const references: Awaited<ReturnType<typeof uploadDocument>>[]=[];
+      for(let offset=0;offset<files.length;offset+=2)references.push(...await Promise.all(files.slice(offset,offset+2).map(getReference)));
+      let index=1;
+      const identityDocument=references[0];
+      const drivingLicense=!noDrivingLicense?references[index++]:undefined;
+      const vehicleOwnershipDocument=extraDocs.vehicleOwnershipDocument?references[index]:undefined;
+      setUploadNotice('مدارک بارگذاری شد؛ در حال ثبت اطلاعات و احراز هویت…');
       const codes: Record<string, string> = { repair: "REPAIR", transport: "TOWING", carwash: "MOBILE_CARWASH", maintenance: "PERIODIC_SERVICE", inspection: "INSPECTION" };
       const session = await register({ activityCity:activityCity.trim(),activityDistrict:activityDistrict.trim(),challengeId: challenge!.challengeId, code: latinDigits(code), fullName: name.trim(), phone: normalizedPhone, password, nationalId: nationalCode, vehicleType: vehicleType.trim(), vehiclePlate: `${plate.two} ${plate.letter} ${plate.three} - ${plate.province}`, services: services.map(id => codes[id]), identityDocument,noDrivingLicense,drivingLicense,vehicleOwnershipDocument,vehicleEvidenceType });
       sessionStorage.removeItem('khodrochare_driver_registration_otp_v1');
       saveSession(session, true);
       setRegistered(session);
     } catch (error) { setError(errorMessage(error)); }
-    finally { setBusy(false); }
+    finally { setBusy(false);setUploadNotice(""); }
   }
 
   if(registered)return <main className="auth-page" dir="rtl"><DriverAffiliation onDone={()=>{authenticate(registered.user);router.replace("/home");}}/></main>;
@@ -598,7 +613,7 @@ export function RegisterScreen() {
             </section>
 
             {error&&<AuthErrorAlert message={error} onClose={()=>setError("")}/>}
-            <button className="primary-button auth-submit" type="submit" disabled={busy} aria-busy={busy}>تکمیل ثبت‌نام و ورود <Icon name="arrow-left" size={18} /></button>
+            <button className="primary-button auth-submit" type="submit" disabled={busy} aria-busy={busy}>{busy?(uploadNotice||"در حال ثبت‌نام…"):"تکمیل ثبت‌نام و ورود"} <Icon name="arrow-left" size={18} /></button>
           </form>
           <p className="auth-switch">قبلاً ثبت‌نام کرده‌ای؟ <Link href="/">وارد شو</Link></p>
         </section>

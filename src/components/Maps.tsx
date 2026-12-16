@@ -262,15 +262,19 @@ export function LoadRequestMap({
   lng,
   label,
   showMarker = true,
+  driverPoint = null,
 }: {
   lat: number;
   lng: number;
   label?: string;
   showMarker?: boolean;
+  driverPoint?: { latitude: number; longitude: number } | null;
 }) {
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<import("leaflet").Map | null>(null);
   const markerRef = useRef<import("leaflet").Marker | null>(null);
+  const driverMarkerRef = useRef<import("leaflet").Marker | null>(null);
+  const routeRef = useRef<import("leaflet").Polyline | null>(null);
   const pointRef=useRef<[number,number]>([lat,lng]);
   const sizeTimer=useRef<ReturnType<typeof setTimeout>|null>(null);
 
@@ -310,6 +314,8 @@ export function LoadRequestMap({
       mapRef.current?.remove();
       mapRef.current = null;
       markerRef.current = null;
+      driverMarkerRef.current = null;
+      routeRef.current = null;
     };
     // The map is created once; position updates are handled below.
   }, [showMarker]);
@@ -319,6 +325,31 @@ export function LoadRequestMap({
     markerRef.current?.setLatLng([lat, lng]);
     mapRef.current?.setView([lat, lng], 15, { animate: false });
   }, [lat, lng]);
+
+  useEffect(() => {
+    let cancelled = false;
+    async function updateDriverMarker() {
+      const L = await import("leaflet");
+      const map = mapRef.current;
+      if (cancelled || !map) return;
+      if (!driverPoint) {
+        driverMarkerRef.current?.remove();
+        routeRef.current?.remove();
+        driverMarkerRef.current = null;
+        routeRef.current = null;
+        return;
+      }
+      const driverLatLng: [number, number] = [driverPoint.latitude, driverPoint.longitude];
+      if (driverMarkerRef.current) driverMarkerRef.current.setLatLng(driverLatLng);
+      else driverMarkerRef.current = L.marker(driverLatLng, { icon: rescuerPin(L), keyboard: false, interactive: false }).addTo(map);
+      const customerLatLng: [number, number] = [lat, lng];
+      if (routeRef.current) routeRef.current.setLatLngs([driverLatLng, customerLatLng]);
+      else routeRef.current = L.polyline([driverLatLng, customerLatLng], { color: "#e88616", weight: 4, opacity: 0.8, dashArray: "8 8" }).addTo(map);
+      map.fitBounds([driverLatLng, customerLatLng], { padding: [42, 42], maxZoom: 15 });
+    }
+    const timer = window.setTimeout(() => void updateDriverMarker(), 300);
+    return () => { cancelled = true; window.clearTimeout(timer); };
+  }, [driverPoint, lat, lng]);
 
   return (
     <div

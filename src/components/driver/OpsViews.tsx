@@ -221,6 +221,8 @@ export function JobView({
   const repair = !!load.reservationRequiredToman||['REPAIR','PERIODIC_SERVICE'].includes(load.service||'');
   const paymentVerified=load.paymentStatus==='VERIFIED'||gatewayMode==='sandbox'&&load.paymentStatus==='SANDBOX_VERIFIED';
   const freeService=load.paymentMethod==='FREE'||load.service==='PERIODIC_SERVICE'&&load.priceKnown&&load.partsApprovedToman!=null&&load.price+load.partsApprovedToman===0;
+  const customerPhone=(load.phone||'').replace(/[^\d+]/g,'');
+  const canCallCustomer=Boolean(customerPhone)&& (load.status==='active'||['ACCEPTED','ARRIVED'].includes(load.serverStatus||''));
   const steps = repair ? ['پذیرش امداد', 'شروع مسیر', 'رسیدن به مبدأ', 'انجام عملیات', 'انجام و پرداخت شد'] : load.service==='TOWING'?JOB_STEPS:['پذیرش درخواست','شروع مسیر','رسیدن به مبدأ','انجام خدمت','پایان خدمت'];
   const [partsAmount, setPartsAmount] = useState("");
   const [confirmingCommission, setConfirmingCommission] = useState(false);
@@ -253,6 +255,18 @@ export function JobView({
         action={<span className={`job-status ${load.status === "done" ? "is-done" : "is-active"}`}><i />{load.status === "done" ? "تحویل شد" : "در مسیر"}</span>}
       />
 
+      <section className="panel-card job-timeline">
+            <SectionTitle title="مراحل بار" caption="پیشرفت این مأموریت" />
+            <ol>
+              {steps.map((label, index) => (
+                <li key={label} className={load.status === "done" || index < step ? "is-done" : index === step ? "is-current" : ""}>
+                  <span>{load.status === "done" || index < step ? <Icon name="check" size={12} /> : index + 1}</span>
+                  <div><strong>{label}</strong>{(load.status === "done" || index < step) && <small>ثبت شد</small>}{load.status !== "done" && index === step && <small>مرحلهٔ جاری</small>}</div>
+                </li>
+              ))}
+            </ol>
+          </section>
+
       <div className="job-layout">
         <section className="panel-card job-card">
           <div className="job-customer">
@@ -262,7 +276,7 @@ export function JobView({
               <small><Icon name="shield" size={12} /> {load.role} · ★ {load.rating.toLocaleString("fa-IR")}</small>
             </div>
             <div className="job-contact">
-              <button type="button" onClick={() => onToast("تماس با مشتری هنوز در سرور فعال نشده است.")} aria-label="تماس با مشتری"><Icon name="phone" size={17} /></button>
+              <a className="job-contact-call" href={canCallCustomer?`tel:${customerPhone}`:undefined} aria-label={canCallCustomer?`تماس با امدادخواه ${load.customer}`:"تماس پس از پذیرش درخواست فعال می‌شود"} aria-disabled={!canCallCustomer} title={canCallCustomer?"تماس با امدادخواه":"پس از پذیرش درخواست، تماس فعال می‌شود"}><Icon name="phone" size={17} /></a>
               <button type="button" onClick={onOpenChat} aria-label="گفت‌وگو"><Icon name="chat" size={17} /></button>
             </div>
           </div>
@@ -279,20 +293,20 @@ export function JobView({
             </div>
           </div>
 
-          <div className="job-facts">
-            <span><Icon name="car" size={14} /> {load.car}</span>
-            <span><Icon name="briefcase" size={14} /> {load.weight}</span>
-            <span><Icon name="wallet" size={14} /> {load.priceKnown === false ? "تعیین نشده" : formatToman(load.price)}</span>
+          <div className="job-facts" aria-label="مشخصات بار و مبلغ">
+            <span><Icon name="car" size={14} /><small>خودرو</small><strong>{load.car}</strong></span>
+            <span><Icon name="briefcase" size={14} /><small>نوع یا وزن بار</small><strong>{load.weight}</strong></span>
+            <span className="job-facts-price"><Icon name="wallet" size={14} /><small>مبلغ اعلام‌شده</small><strong>{load.priceKnown === false ? "تعیین نشده" : formatToman(load.price)}</strong></span>
           </div>
 
           {load.service==='TOWING'&&load.priceKnown===false&&load.serverStatus==='ARRIVED'&&<AgreedTowingPrice requestId={load.id} onSaved={onPartsQuote} onToast={onToast}/>}
           {load.paymentMethod==='CASH'&&<p role="status">پرداخت در محل تأیید شد؛ کمیسیون شرکت از حساب شما کسر شده است.</p>}
           <p className="job-note"><Icon name="chat" size={14} /> {load.note}</p>
-          {repair && ["ARRIVED", "COMPLETED"].includes(load.serverStatus || "") && <section className="parts-quote-panel"><h3>هزینه قطعات پس از بررسی</h3><p>مبلغ قطعات را به تومان ثبت کنید؛ اگر قطعه‌ای مصرف نشده، صفر وارد کنید. مشتری باید مبلغ را تأیید کند. کمیسیون ۳۰٪ از مجموع خدمت و قطعات محاسبه می‌شود.</p><form onSubmit={async event => { event.preventDefault(); if (partsBusy) return; setPartsBusy(true); try { await api(`/requests/${load.id}/parts-quote`, { method: "POST", body: { amountToman: Number(latinDigits(partsAmount).replace(/[,٬]/g, "")) } }); await onPartsQuote(); onToast("مبلغ نهایی برای تأیید مشتری ثبت شد."); } catch (error) { onToast(errorMessage(error)); } finally { setPartsBusy(false); } }}><label className="form-field"><span className="field-label">قیمت نهایی قطعه یا خدمت به‌جز ورودی (تومان)</span><span className="field-control"><MoneyInput value={partsAmount} onValueChange={setPartsAmount} required /></span></label><button className="primary-button" type="submit" disabled={partsBusy}>ثبت مبلغ نهایی قطعه یا خدمت</button></form>{load.partsQuoteToman != null && <p>قطعه یا خدمت به‌جز ورودی: {load.partsQuoteToman.toLocaleString("fa-IR")} تومان · {load.partsApprovedToman == null ? "منتظر تأیید مشتری" : "تأییدشده توسط مشتری"}</p>}</section>}
+          {repair && ["ARRIVED", "COMPLETED"].includes(load.serverStatus || "") && <section className="parts-quote-panel"><h3>هزینه قطعات پس از بررسی</h3><p>مبلغ قطعات را به تومان ثبت کنید؛ اگر قطعه‌ای مصرف نشده، صفر وارد کنید. مشتری باید مبلغ را تأیید کند. کمیسیون ۳۰٪ از مجموع خدمت و قطعات محاسبه می‌شود.</p><form onSubmit={async event => { event.preventDefault(); if (partsBusy) return; setPartsBusy(true); try { await api(`/requests/${load.id}/parts-quote`, { method: "POST", body: { amountToman: Number(latinDigits(partsAmount).replace(/[,٬]/g, "")) } }); await onPartsQuote(); onToast("مبلغ نهایی برای تأیید مشتری ثبت شد."); } catch (error) { onToast(errorMessage(error)); } finally { setPartsBusy(false); } }}><label className="form-field"><span className="field-label">قیمت نهایی قطعه یا خدمت به‌جز ورودی (تومان)</span><span className="field-control"><MoneyInput value={partsAmount} onValueChange={setPartsAmount} required /></span></label><button className="primary-button" type="submit" disabled={partsBusy}>ثبت مبلغ نهایی قطعه یا خدمت</button></form>{load.partsQuoteToman != null && <div className="parts-quote-summary"><span><small>مبلغ قطعه یا خدمت، به‌جز ورودی</small><strong>{load.partsQuoteToman.toLocaleString("fa-IR")} تومان</strong></span><span className={load.partsApprovedToman == null ? "is-pending" : "is-approved"}>{load.partsApprovedToman == null ? "در انتظار تأیید مشتری" : "تأیید شده توسط مشتری"}</span></div>}</section>}
 
           {load.status !== "pending" && <p>مبلغ نهایی: {(load.priceKnown || load.finalAmountToman != null) ? (load.finalAmountToman ?? load.price + (load.partsApprovedToman || 0)).toLocaleString("fa-IR") + " تومان" : "در انتظار توافق"}</p>}{["ARRIVED","COMPLETED"].includes(load.serverStatus||"") && (!repair || load.operationsStartedAt) && <section className="parts-quote-panel"><label className="commission-confirm"><input type="checkbox" checked={confirmingCommission || !!load.driverCommissionConfirmedAt&&paymentVerified} disabled={busy || confirmingCommission || (!!load.driverCommissionConfirmedAt&&paymentVerified) || load.status === 'done'} onChange={async event => { if (!event.target.checked || confirmingCommission) return; setConfirmingCommission(true); try { await api(`/requests/${load.id}/commission-confirm`, { method: 'POST', body: { confirmed: true } }); await onPartsQuote(); onToast('دریافت وجه و وضعیت پرداخت ثبت شد.'); } catch (error) { onToast(errorMessage(error)); } finally { setConfirmingCommission(false); } }}/><span>{freeService?"پایان عملیات رایگان را تأیید می‌کنم":load.reservationRequiredToman?"مبلغ باقی‌مانده را به من پرداخت کرد":"مبلغ کامل رو به من پرداخت کرد"}</span></label><p role="status" style={{ color: load.gatewayPaid||load.paymentMethod==='RESERVATION'||load.paymentMethod==='WALLET'||load.paymentMethod==='CASH'||freeService ? "#15803d" : "#b91c1c" }}>{load.paymentMethod==='RESERVATION'?'باقی‌مانده‌ای برای پرداخت نیست؛ ورودی قبلاً پرداخت شده است.':freeService?'این خدمت هزینه‌ای برای پرداخت ندارد.':load.paymentMethod==='WALLET'?"پرداخت از کیف پول مشتری انجام شده و سهم شما به موجودی اضافه شده است.":load.paymentMethod==='CASH'?(load.reservationRequiredToman?"پرداخت باقی‌مانده در محل تأیید و ورودی و سهم شرکت در کیف پول تسویه شد.":"پرداخت در محل تأیید شده و کمیسیون شرکت کسر شده است."):load.gatewayPaid ? "پرداخت با موفقیت انجام شده و کمیسیون به حساب شما واریز شده" : "پرداختی مشتری توسط درگاه پرداختی انجام نشده"}</p><p>{confirmingCommission ? 'در حال ثبت تأیید…' : load.driverCommissionConfirmedAt&&paymentVerified ? 'تأیید شما ثبت شده است؛ می‌توانید پایان مأموریت را بزنید.' : freeService?'پایان عملیات رایگان را تأیید کنید.':paymentVerified?'پس از انجام عملیات، دریافت سهم خود را تأیید کنید تا پایان مأموریت فعال شود.':load.reservationRequiredToman?'با تأیید، دریافت باقی‌مانده در محل ثبت و ورودی پرداخت‌شده و سهم شرکت در کیف پول تسویه می‌شود.':'با تأیید این گزینه، دریافت کامل وجه در محل ثبت و سهم شرکت از موجودی شما کسر می‌شود.'}</p></section>}
           {repair && load.partsQuoteToman == null && load.serverStatus === 'ARRIVED' && <p>برای شروع عملیات، ابتدا قیمت نهایی قطعه یا خدمت به‌جز ورودی را ثبت کنید (برای هزینه اضافه صفر، عدد صفر را ثبت کنید).</p>}
-          {!!load.reservationRequiredToman&&<><p>ورودی قبلاً به شرکت پرداخت شده: {load.reservationRequiredToman.toLocaleString('fa-IR')} تومان؛ دریافت در محل فقط برای مبلغ توافقی اضافه است.</p>{!load.operationsStartedAt&&['ACCEPTED','ARRIVED'].includes(load.serverStatus||'')&&<button className="text-link" disabled={busy} onClick={async()=>{setBusy(true);try{await api(`/requests/${load.id}/no-agreement`,{method:'POST',body:{}});await onPartsQuote();window.dispatchEvent(new Event('khodrochare:request-finalized'));onToast('عدم توافق ثبت و رزرو به کیف پول مشتری بازگردانده شد.');}catch(error){onToast(errorMessage(error));}finally{setBusy(false);}}}>عدم توافق و بازگشت رزرو مشتری</button>}</>}<p className="job-note">پیش از پایان مأموریت، مبلغ نهایی و پرداخت مشتری باید تأیید شده باشند.</p><div className="job-actions">
+          {!!load.reservationRequiredToman&&<><p>ورودی قبلاً به شرکت پرداخت شده: {load.reservationRequiredToman.toLocaleString('fa-IR')} تومان؛ دریافت در محل فقط برای مبلغ توافقی اضافه است.</p></>}<p className="job-note">پیش از پایان مأموریت، مبلغ نهایی و پرداخت مشتری باید تأیید شده باشند.</p><div className="job-actions">
             <button className="primary-button" type="button" onClick={advance} disabled={busy || confirmingCommission || partsBusy || load.status === "done" || (load.serverStatus === "ARRIVED" && (!repair || !!load.operationsStartedAt) && !paymentVerified) || (repair && load.serverStatus === "ARRIVED" && (load.partsApprovedToman == null || (!!load.operationsStartedAt && !load.driverCommissionConfirmedAt)))}>
               <Icon name={step >= 4 ? "check" : "navigation"} size={16} />
               {repair ? load.status === "done" ? "انجام و پرداخت شد" : load.serverStatus === "ARRIVED" ? load.operationsStartedAt ? "انجام و پرداخت شد" : "انجام عملیات" : steps[step + 1] : load.status === "done" ? "بار تکمیل شده است" : step >= 4 ? "پایان بار" : steps[step + 1]}
@@ -318,17 +332,7 @@ export function JobView({
             </div>
           </div>
 
-          <section className="panel-card job-timeline">
-            <SectionTitle title="مراحل بار" caption="پیشرفت این مأموریت" />
-            <ol>
-              {steps.map((label, index) => (
-                <li key={label} className={index <= step ? "is-done" : index === step + 1 ? "is-next" : ""}>
-                  <span>{index <= step ? <Icon name="check" size={12} /> : index + 1}</span>
-                  <div><strong>{label}</strong>{index <= step && <small>ثبت شد</small>}</div>
-                </li>
-              ))}
-            </ol>
-          </section>
+
         </div>
       </div>
     </div>

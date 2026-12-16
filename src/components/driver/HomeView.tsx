@@ -127,6 +127,25 @@ export function LoadOfferCard({
   compact?: boolean;
   pendingAction?: PendingLoadAction|null;
 }) {
+  const [driverPoint, setDriverPoint] = useState<{ latitude: number; longitude: number; recordedAt: string } | null>(null);
+  useEffect(() => {
+    if (compact || load.status !== "pending") return;
+    const readPoint = () => {
+      try {
+        const point = JSON.parse(sessionStorage.getItem("khodrochare_location_v1") || "null");
+        setDriverPoint(point && Number.isFinite(point.latitude) && Number.isFinite(point.longitude) && Date.now() - Date.parse(point.recordedAt) < 120000 ? point : null);
+      } catch { setDriverPoint(null); }
+    };
+    readPoint();
+    const timer = window.setInterval(readPoint, 5000);
+    return () => window.clearInterval(timer);
+  }, [compact, load.status]);
+  const distanceKm = driverPoint ? (() => {
+    const rad = (value: number) => value * Math.PI / 180;
+    const dLat = rad(load.lat - driverPoint.latitude), dLng = rad(load.lng - driverPoint.longitude);
+    const a = Math.sin(dLat / 2) ** 2 + Math.cos(rad(driverPoint.latitude)) * Math.cos(rad(load.lat)) * Math.sin(dLng / 2) ** 2;
+    return 6371 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  })() : null;
   return (
     <article className={`load-offer${compact ? " load-offer--compact" : ""}`}>
       <div className="load-offer-head">
@@ -155,13 +174,18 @@ export function LoadOfferCard({
         <span className="route-distance"><Icon name="route" size={13} /> {load.distanceKm.toLocaleString("fa-IR")} کیلومتر</span>
       </div>
 
-      <div className="load-facts">
-        <span><Icon name="car" size={14} /> {load.car}</span>
-        <span className="load-plate"><Icon name="tag" size={13} /> {load.plate}</span>
-        <span><Icon name="clock" size={14} /> {load.when}</span>
-        <span className="load-price">{load.priceKnown === false ? "تعیین نشده" : formatToman(load.price)}</span>
+      <div className="load-facts" aria-label="اطلاعات درخواست">
+        <span><Icon name="car" size={14} /><small>خودرو</small><strong>{load.car}</strong></span>
+        <span className="load-plate"><Icon name="tag" size={13} /><small>پلاک</small><bdi>{load.plate}</bdi></span>
+        <span><Icon name="clock" size={14} /><small>زمان درخواست</small><strong>{load.when}</strong></span>
+        <span className="load-price"><small>هزینه اعلام‌شده</small><strong>{load.priceKnown === false ? "تعیین نشده" : formatToman(load.price)}</strong></span>
       </div>
       {!compact && <p className="load-note">{load.note}</p>}
+      {!compact && load.status === "pending" && <div className="load-offer-map">
+        <LoadRequestMap lat={load.lat} lng={load.lng} label={load.customer} driverPoint={driverPoint} />
+        <span className="load-offer-map-tag"><Icon name="pin" size={12} /> موقعیت امدادخواه</span>
+        <span className="load-map-distance"><Icon name="route" size={12} /> {distanceKm === null ? "فاصله با فعال‌شدن موقعیت شما نمایش داده می‌شود" : `فاصلهٔ مستقیم شما تا امدادخواه: ${distanceKm.toLocaleString("fa-IR", { maximumFractionDigits: 1 })} کیلومتر`}</span>
+      </div>}
 
       <div className="load-offer-actions">
         <button className="load-accept" type="button" disabled={Boolean(pendingAction)} aria-busy={pendingAction?.id===load.id} onClick={onAccept}><Icon name="check" size={16} /> {pendingAction?.id===load.id?(pendingAction.phase==='location'?'دریافت موقعیت…':'در حال پذیرش…'):acceptLabel}</button>
@@ -197,6 +221,30 @@ function LoadHero({
 }) {
   const total = loads.length;
   const [tick, setTick] = useState(0);
+  const [driverPoint, setDriverPoint] = useState<{ latitude: number; longitude: number; recordedAt: string } | null>(null);
+
+  useEffect(() => {
+    const readPoint = () => {
+      try {
+        const point = JSON.parse(sessionStorage.getItem("khodrochare_location_v1") || "null");
+        setDriverPoint(point && Number.isFinite(point.latitude) && Number.isFinite(point.longitude) && Date.now() - Date.parse(point.recordedAt) < 120000 ? point : null);
+      } catch { setDriverPoint(null); }
+    };
+    const onLocation = (event: Event) => {
+      const point = (event as CustomEvent<{ latitude: number; longitude: number; recordedAt: string }>).detail;
+      if (point) setDriverPoint(point);
+      else readPoint();
+    };
+    readPoint();
+    const timer = window.setInterval(readPoint, 3000);
+    window.addEventListener("khodrochare:location", onLocation);
+    window.addEventListener("khodrochare:location-unavailable", readPoint);
+    return () => {
+      window.clearInterval(timer);
+      window.removeEventListener("khodrochare:location", onLocation);
+      window.removeEventListener("khodrochare:location-unavailable", readPoint);
+    };
+  }, []);
 
   useEffect(() => {
     if (!(ready||preview) || total === 0 || pendingAction) return;
@@ -209,6 +257,12 @@ function LoadHero({
   const current = loads.find(load=>load.id===pendingAction?.id) || (total > 0 ? loads[index] : null);
   const progress = Math.round((seconds / ROTATE_SECONDS) * 100);
   const isCarry = current ? current.weight.startsWith("حمل") : false;
+  const distanceKm = current && driverPoint ? (() => {
+    const rad = (value: number) => value * Math.PI / 180;
+    const dLat = rad(current.lat - driverPoint.latitude), dLng = rad(current.lng - driverPoint.longitude);
+    const a = Math.sin(dLat / 2) ** 2 + Math.cos(rad(driverPoint.latitude)) * Math.cos(rad(current.lat)) * Math.sin(dLng / 2) ** 2;
+    return 6371 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  })() : null;
 
   return (
     <section className={`load-hero${(ready||preview) ? " is-ready" : ""}`} aria-label="آخرین بار آزاد و درخواست امداد">
@@ -279,8 +333,9 @@ function LoadHero({
           </div>
 
           <div className="load-request-map">
-            <LoadRequestMap lat={current.lat} lng={current.lng} label={current.customer} />
+            <LoadRequestMap lat={current.lat} lng={current.lng} label={current.customer} driverPoint={driverPoint} />
             <span className="load-map-badge"><Icon name="pin" size={12} /> موقعیت امدادخواه</span>
+            <span className="load-map-distance"><Icon name="route" size={12} /> {distanceKm === null ? "فاصله با فعال‌شدن موقعیت شما نمایش داده می‌شود" : `فاصلهٔ مستقیم شما تا امدادخواه: ${distanceKm.toLocaleString("fa-IR", { maximumFractionDigits: 1 })} کیلومتر`}</span>
             <span
               className="load-request-timer"
               style={{ ["--timer-progress" as string]: `${progress}%` }}

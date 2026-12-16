@@ -79,6 +79,8 @@ export function ProfileView({
       <section className="profile-vehicle-summary" aria-label="خودروی امدادی و پلاک">
         <div className="profile-vehicle-summary__image">
           <Image src="/driver-nissan-pickup.png" alt="وانت نیسان امدادی خودرو چاره" width={1728} height={1024} priority sizes="(max-width: 600px) 92vw, 620px" />
+          <span className="profile-headlight-beam profile-headlight-beam--near" aria-hidden="true" />
+          <span className="profile-headlight-beam profile-headlight-beam--far" aria-hidden="true" />
         </div>
         <div className="profile-vehicle-summary__details">
           <div className="profile-vehicle-summary__main"><small>خودروی امدادی</small><strong>{session.vehicleType || "خودرو ثبت نشده"}</strong></div>

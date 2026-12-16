@@ -10182,7 +10182,7 @@
 .profile-services-summary>div>span{display:inline-flex;align-items:center;gap:6px;border:1px solid #e2e9ee;border-radius:999px;padding:8px 11px;background:#f7f9fa;color:#355568;font-size:12px;}
 .profile-services-summary>div>span svg{color:#47a778;}
 .profile-services-summary p{margin:0;color:#71828b;font-size:13px;}
-.profile-accordion{border:1px solid #dfe7ec;background:#fff;border-radius:16px;margin:0 0 12px;overflow:hidden;}
+.profile-accordion{border:1px solid #dfe7ec;background:#fff;border-radius:16px;margin:0 0 6px;overflow:hidden;}
 .profile-accordion>summary{position:relative;display:flex;align-items:center;min-height:54px;padding:14px 18px;color:#244c60;font-size:14px;font-weight:700;cursor:pointer;list-style:none;}
 .profile-accordion>summary::-webkit-details-marker{display:none;}
 .profile-accordion>summary::after{content:'+';margin-inline-start:auto;color:#6679c8;font-size:20px;line-height:1;}
@@ -10208,3 +10208,20 @@
 .profile-vehicle-summary__plate .plate-badge-iran{min-width:34px;}
 @media(min-width:600px){.profile-vehicle-summary__details{grid-template-columns:minmax(0,1fr) auto;align-items:center;}.profile-vehicle-summary__plate{justify-items:end}.profile-vehicle-summary__image{height:clamp(230px,34vw,330px)}}
 @media(max-width:360px){.profile-vehicle-summary__details{padding:14px}.profile-vehicle-summary__image{height:160px}.profile-vehicle-summary__plate .plate-badge-text{font-size:11px;letter-spacing:0;padding-inline:7px}.profile-vehicle-summary__plate .plate-badge-iran{min-width:29px}}
+
+/* Segmented Iranian plate badge */
+.plate-badge{display:grid;grid-template-columns:38px minmax(34px,.9fr) minmax(42px,1fr) minmax(48px,1.1fr) minmax(46px,.8fr);width:min(100%,390px);min-width:0;height:52px;border:2px solid #304858;border-radius:10px;background:#fff;box-shadow:none;}
+.plate-badge-iran{grid-column:1;grid-row:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:3px;background:#184a9d;}
+.plate-badge-iran .plate-flag{display:block;width:23px;height:14px;object-fit:cover;}
+.plate-badge-iran small{font-size:6px;line-height:1.05;letter-spacing:.15px;color:#fff;opacity:1;text-align:center;}
+.plate-cell,.plate-badge-province{display:flex;align-items:center;justify-content:center;min-width:0;border-inline-start:1px solid #d7dfe4;color:#6c6c6c;font-size:clamp(14px,4vw,19px);font-weight:650;white-space:nowrap;}
+.plate-cell--two{grid-column:2;grid-row:1;}
+.plate-cell--letter{grid-column:3;grid-row:1;gap:5px;color:#173c57;font-size:clamp(16px,4.3vw,21px);}
+.plate-cell--letter i{width:7px;height:7px;border-right:2px solid #173c57;border-bottom:2px solid #173c57;transform:translateY(-2px) rotate(45deg);}
+.plate-cell--three{grid-column:4;grid-row:1;}
+.plate-badge-province{grid-column:5;grid-row:1;flex-direction:column;gap:1px;border-inline-start:2px solid #304858;}
+.plate-badge-province small{color:#26485f;font-size:8px;font-weight:500;line-height:1.2;}
+.plate-badge-province b{font-size:clamp(13px,3.6vw,17px);font-weight:650;line-height:1.2;}
+.plate-cell--fallback{grid-column:2/-1;grid-row:1;padding-inline:8px;overflow:hidden;text-overflow:ellipsis;font-size:12px;}
+.profile-vehicle-summary__plate .plate-badge{width:min(100%,390px);}
+@media(max-width:380px){.plate-badge{grid-template-columns:32px minmax(28px,.85fr) minmax(36px,1fr) minmax(40px,1.1fr) minmax(39px,.78fr);height:47px}.plate-badge-iran .plate-flag{width:20px;height:12px}.plate-badge-province small{font-size:7px}.plate-cell--letter{gap:3px}.plate-cell--letter i{width:6px;height:6px}}

@@ -31,11 +31,18 @@ const faDigits = (value: string) => value.replace(/[0-9]/g, (digit) => "۰۱۲۳
 
 export function PlateDisplay({ plate, compact = false }: { plate?: string; compact?: boolean }) {
   const text = plate || "—";
-  const match = text.match(/^([0-9۰-۹]{2})\s*([آ-ی])\s*([0-9۰-۹]{3})\s*-?\s*([0-9۰-۹]{2})$/);
+  const normalized = text.replace(/[۰-۹]/g, digit => String(digit.charCodeAt(0) - 0x06f0)).replace(/[٠-٩]/g, digit => String(digit.charCodeAt(0) - 0x0660));
+  const match = normalized.match(/^(\d{2})\s*([آ-ی])\s*(\d{3})\s*-?\s*(\d{2})$/u);
+  const fa = (value: string) => value.replace(/\d/g, digit => "۰۱۲۳۴۵۶۷۸۹"[Number(digit)]);
   return (
     <span className={`plate-badge${compact ? " plate-badge--compact" : ""}`} dir="ltr" aria-label={`پلاک خودرو ${text}`}>
-      <span className="plate-badge-iran"><small>IR</small><IranFlag className="plate-flag" /><b>ایران</b></span>
-      <b className="plate-badge-text">{match ? <><span dir="ltr">{match[1]}</span>{" "}<span dir="rtl">{match[2]}</span>{" "}<span dir="ltr">{match[3]}</span>{" - "}<span dir="ltr">{match[4]}</span></> : text}</b>
+      <span className="plate-badge-iran"><IranFlag className="plate-flag" /><small>I.R.<br />IRAN</small></span>
+      {match ? <>
+        <b className="plate-cell plate-cell--two">{fa(match[1])}</b>
+        <b className="plate-cell plate-cell--letter" dir="rtl">{match[2]}<i aria-hidden="true" /></b>
+        <b className="plate-cell plate-cell--three">{fa(match[3])}</b>
+        <span className="plate-badge-province"><small>ایران</small><b>{fa(match[4])}</b></span>
+      </> : <b className="plate-cell plate-cell--fallback">{text}</b>}
     </span>
   );
 }

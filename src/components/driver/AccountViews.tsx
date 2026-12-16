@@ -5,6 +5,7 @@ import {useAuthenticatedUser} from '@/lib/use-backend';
 import './fleet-home.css';
 import {errorMessage} from "@/lib/api";
 import Link from "next/link";
+import Image from "next/image";
 import {useRouter} from "next/navigation";
 import {DriverAffiliation} from "../DriverAffiliation";
 import {ProfilePhoneChange} from "../ProfilePhoneChange";
@@ -69,8 +70,13 @@ export function ProfileView({
       <PageTitle title="پروفایل" subtitle="هویت ناوگان، امتیاز و تنظیمات حساب تو" onBack={onBack} />
 
       <section className="profile-vehicle-summary" aria-label="خودروی امدادی و پلاک">
-        <span className="profile-vehicle-summary__icon"><Icon name="car" size={24} /></span>
-        <div className="profile-vehicle-summary__main"><small>خودروی امدادی</small><strong>{session.vehicleType || "خودرو ثبت نشده"}</strong><PlateDisplay plate={session.plate} compact /></div>
+        <div className="profile-vehicle-summary__image">
+          <Image src="/driver-nissan-pickup.png" alt="وانت نیسان امدادی خودرو چاره" width={1728} height={1024} priority sizes="(max-width: 600px) 92vw, 620px" />
+        </div>
+        <div className="profile-vehicle-summary__details">
+          <div className="profile-vehicle-summary__main"><small>خودروی امدادی</small><strong>{session.vehicleType || "خودرو ثبت نشده"}</strong></div>
+          <div className="profile-vehicle-summary__plate"><small>پلاک خودرو</small><PlateDisplay plate={session.plate} /></div>
+        </div>
       </section>
 
       <section className="profile-services-summary" aria-label="خدمات قابل ارائه">

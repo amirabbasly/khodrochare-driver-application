@@ -10039,8 +10039,8 @@
 }
 
 /* Readiness control sits at the right edge of the floating bottom navigation. */
-.availability-fab{position:fixed;z-index:48;right:max(22px,calc((100vw - 660px)/2 + 10px));bottom:calc(58px + env(safe-area-inset-bottom));width:66px;height:76px;padding:0 0 9px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:0;border-radius:50%;clip-path:polygon(0 100%,9% 65%,3% 46%,4% 28%,14% 12%,31% 3%,52% 0,73% 5%,91% 19%,100% 39%,98% 56%,89% 70%,70% 82%,46% 90%,20% 82%);background:#df4b4b;color:#fff;filter:drop-shadow(0 8px 9px #8d2e2e4a);cursor:pointer;transition:transform .18s,background .18s,filter .18s}
-.availability-fab svg{flex:none;stroke-width:1.9;transform:translate(3px,-3px)}
+.availability-fab{position:fixed;z-index:48;right:max(22px,calc((100vw - 660px)/2 + 10px));bottom:calc(58px + env(safe-area-inset-bottom));width:66px;height:76px;padding:0 0 9px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:0;border-radius:50%;clip-path:polygon(100% 100%,71% 83%,48% 91%,26% 84%,9% 70%,0 49%,4% 29%,16% 12%,35% 2%,57% 0,77% 8%,92% 23%,100% 43%,96% 60%,84% 74%,100% 100%);background:#df4b4b;color:#fff;filter:drop-shadow(0 8px 9px #8d2e2e4a);cursor:pointer;transition:transform .18s,background .18s,filter .18s}
+.availability-fab svg{flex:none;stroke-width:1.9;transform:translate(-3px,-4px)}
 .availability-fab span{font-size:10px;line-height:1.2;font-weight:800}
 .availability-fab.is-on{background:#f5bd38;filter:drop-shadow(0 8px 9px #bc861d55)}
 .availability-fab:active{transform:scale(.96)}
@@ -10193,3 +10193,18 @@
 .location-permission:has(.unfinished-details)>.primary-button{margin-top:8px}.location-permission:has(.unfinished-details)>.primary-button+.primary-button,.location-permission:has(.unfinished-details)>.unfinished-resolution+.primary-button{margin-top:12px}
 .location-permission .unfinished-resolution>.primary-button{margin-top:10px;}
 @media(max-width:520px){.profile-vehicle-summary{padding:13px;gap:9px}.profile-vehicle-summary .plate-badge{max-width:100%;}.profile-vehicle-summary .plate-badge-text{font-size:12px}.profile-accordion>summary{min-height:50px;padding:12px 14px}}
+
+/* Vehicle photo header and plate layout */
+.profile-vehicle-summary{display:block;overflow:hidden;padding:0;background:linear-gradient(145deg,#5d6dbe,#4659ad);border:0;border-radius:24px;}
+.profile-vehicle-summary__image{height:clamp(165px,42vw,285px);width:100%;display:grid;place-items:center;padding:8px 14px 0;}
+.profile-vehicle-summary__image img{width:100%;height:100%;object-fit:contain;object-position:center bottom;}
+.profile-vehicle-summary__details{position:relative;display:grid;gap:14px;padding:17px 18px 19px;background:#fff;border-radius:22px 22px 0 0;}
+.profile-vehicle-summary__main{display:grid;gap:4px;min-width:0;}
+.profile-vehicle-summary__main small,.profile-vehicle-summary__plate>small{color:#74818a;font-size:12px;}
+.profile-vehicle-summary__main strong{color:#18394c;font-size:clamp(16px,4vw,19px);overflow-wrap:anywhere;}
+.profile-vehicle-summary__plate{display:grid;justify-items:start;gap:7px;min-width:0;}
+.profile-vehicle-summary__plate .plate-badge{width:fit-content;max-width:100%;}
+.profile-vehicle-summary__plate .plate-badge-text{font-size:clamp(11px,3.6vw,15px);letter-spacing:.4px;padding:8px clamp(8px,3vw,13px);}
+.profile-vehicle-summary__plate .plate-badge-iran{min-width:34px;}
+@media(min-width:600px){.profile-vehicle-summary__details{grid-template-columns:minmax(0,1fr) auto;align-items:center;}.profile-vehicle-summary__plate{justify-items:end}.profile-vehicle-summary__image{height:clamp(230px,34vw,330px)}}
+@media(max-width:360px){.profile-vehicle-summary__details{padding:14px}.profile-vehicle-summary__image{height:160px}.profile-vehicle-summary__plate .plate-badge-text{font-size:11px;letter-spacing:0;padding-inline:7px}.profile-vehicle-summary__plate .plate-badge-iran{min-width:29px}}

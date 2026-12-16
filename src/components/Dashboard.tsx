@@ -133,6 +133,14 @@ export default function Dashboard() {
   const [partFilter, setPartFilter] = useState<PartKey | "all">("all");
   const [techServiceId, setTechServiceId] = useState<string>("insurance");
   const [customerSheet, setCustomerSheet] = useState<LoadOffer | null>(null);
+  const unfinishedServiceForView = view === "tech"
+    ? ({ carwash: "MOBILE_CARWASH", maintenance: "PERIODIC_SERVICE", inspection: "INSPECTION" } as Record<string, string>)[techServiceId]
+    : undefined;
+  const showUnfinishedRequest = unfinished.open && unfinished.request?.service !== unfinishedServiceForView;
+
+  useEffect(() => {
+    if (unfinished.open && unfinished.request?.service === unfinishedServiceForView) unfinished.setOpen(false);
+  }, [unfinished.open, unfinished.request?.service, unfinishedServiceForView]);
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
@@ -269,7 +277,7 @@ export default function Dashboard() {
       content = <PartsView key={partFilter} initialPart={partFilter} onBack={() => navigate("home")} onToast={notify} />;
       break;
     case "tech":
-      content = <TechView key={techServiceId} initialId={techServiceId} onBack={() => navigate("home")} onToast={notify} />;
+      content = <TechView initialId={techServiceId} onServiceChange={setTechServiceId} onBack={() => navigate("home")} onToast={notify} />;
       break;
     case "vehicles": content = <VehicleView session={session} onSave={saveVehicle} onBack={() => navigate("profile")} onToast={showPendingFeature} />; break;
     case "documents": content = <DocumentsView onBack={() => navigate("profile")} onToast={notify} />; break;
@@ -299,7 +307,7 @@ export default function Dashboard() {
 
   return (
     <div className={`app-frame${view === "home" ? " app-frame--home" : ""}`} dir="rtl">
-      {user && <><NotificationPermission driver available={!!wallet.data&&!wallet.error&&ready&&user.verificationStatus==='APPROVED'&&balance>=0&&!feed.active} jobState={feed.feedLoaded&&!feed.feedError?feed.loads.some(load=>load.status==='pending'):null}/><UnfinishedRequestNotice request={unfinished.request} open={unfinished.open} onClose={()=>unfinished.setOpen(false)} onContinue={request=>{setSelectedLoadId(request.id);navigate('job');}}/>{user.verificationStatus==='APPROVED'&&user.verificationNoticeSeenAt!==null&&user.registrationNoticeSeenAt!==null&&!verificationOpen&&<CommissionDebtNotice balance={wallet.data?.balanceToman??null} name={userName} onPay={()=>navigate("wallet")}/>}<LocationPermissionModal required={view==='home'&&!verificationOpen&&user.registrationNoticeSeenAt!==null&&(user.verificationStatus!=='APPROVED'||user.verificationNoticeSeenAt!==null)&&balance>=0}/><LocationTelemetry /></>}
+      {user && <><NotificationPermission driver available={!!wallet.data&&!wallet.error&&ready&&user.verificationStatus==='APPROVED'&&balance>=0&&!feed.active} jobState={feed.feedLoaded&&!feed.feedError?feed.loads.some(load=>load.status==='pending'):null}/><UnfinishedRequestNotice request={unfinished.request} open={showUnfinishedRequest} onClose={()=>unfinished.setOpen(false)} onContinue={request=>{setSelectedLoadId(request.id);navigate('job');}}/>{user.verificationStatus==='APPROVED'&&user.verificationNoticeSeenAt!==null&&user.registrationNoticeSeenAt!==null&&!verificationOpen&&<CommissionDebtNotice balance={wallet.data?.balanceToman??null} name={userName} onPay={()=>navigate("wallet")}/>}<LocationPermissionModal required={view==='home'&&!verificationOpen&&user.registrationNoticeSeenAt!==null&&(user.verificationStatus!=='APPROVED'||user.verificationNoticeSeenAt!==null)&&balance>=0}/><LocationTelemetry /></>}
       <header className={`app-header${view === "home" ? " app-header--home" : ""}`}>
         <div className="app-header-inner">
           <div className="header-menu-wrap">

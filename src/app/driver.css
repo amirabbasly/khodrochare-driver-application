@@ -10039,8 +10039,8 @@
 }
 
 /* Readiness control sits at the right edge of the floating bottom navigation. */
-.availability-fab{position:fixed;z-index:48;right:max(22px,calc((100vw - 660px)/2 + 10px));bottom:calc(58px + env(safe-area-inset-bottom));width:66px;height:76px;padding:0 0 9px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:0;border-radius:50%;clip-path:polygon(50% 100%,15% 58%,5% 46%,0 32%,4% 18%,15% 7%,31% 1%,50% 0,69% 1%,85% 7%,96% 18%,100% 32%,95% 46%,85% 58%);background:#df4b4b;color:#fff;filter:drop-shadow(0 8px 9px #8d2e2e4a);cursor:pointer;transition:transform .18s,background .18s,filter .18s}
-.availability-fab svg{flex:none;stroke-width:1.9}
+.availability-fab{position:fixed;z-index:48;right:max(22px,calc((100vw - 660px)/2 + 10px));bottom:calc(58px + env(safe-area-inset-bottom));width:66px;height:76px;padding:0 0 9px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:0;border-radius:50%;clip-path:polygon(0 100%,9% 65%,3% 46%,4% 28%,14% 12%,31% 3%,52% 0,73% 5%,91% 19%,100% 39%,98% 56%,89% 70%,70% 82%,46% 90%,20% 82%);background:#df4b4b;color:#fff;filter:drop-shadow(0 8px 9px #8d2e2e4a);cursor:pointer;transition:transform .18s,background .18s,filter .18s}
+.availability-fab svg{flex:none;stroke-width:1.9;transform:translate(3px,-3px)}
 .availability-fab span{font-size:10px;line-height:1.2;font-weight:800}
 .availability-fab.is-on{background:#f5bd38;filter:drop-shadow(0 8px 9px #bc861d55)}
 .availability-fab:active{transform:scale(.96)}
@@ -10169,3 +10169,27 @@
 .job-page>.job-timeline li.is-current{border-color:#e9a130;background:#fff8e9;box-shadow:0 3px 12px #e9a13020}
 .job-page>.job-timeline li.is-current>span{background:#e9a130;color:#fff}
 @media(max-width:700px){.home-content>.load-hero .load-map-distance{right:10px;bottom:10px;max-width:calc(100% - 20px);padding:8px 10px;font-size:10px}.load-offer-map{height:clamp(165px,42vw,220px)}.job-page>.job-timeline{padding:12px}.job-page>.job-timeline ol{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.job-page>.job-timeline li{padding:8px}.job-page>.job-timeline li:last-child{grid-column:1/-1}}
+
+/* Profile summary and accordions */
+.profile-vehicle-summary,.profile-services-summary{background:var(--panel,#fff);border:1px solid #e2e8ec;border-radius:18px;box-shadow:0 8px 24px rgba(20,45,61,.06);margin:0 0 14px;padding:16px;}
+.profile-vehicle-summary{display:flex;align-items:center;gap:12px;flex-wrap:wrap;}
+.profile-vehicle-summary__icon{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;background:#edf2ff;color:#5868bb;flex:none;}
+.profile-vehicle-summary__main{display:grid;gap:4px;min-width:100px;flex:1;}
+.profile-vehicle-summary__main small{color:#70818a;font-size:12px;}
+.profile-vehicle-summary__main strong{color:#193b50;font-size:16px;}
+.profile-services-summary h2{display:flex;align-items:center;gap:8px;margin:0 0 12px;color:#193b50;font-size:15px;}
+.profile-services-summary>div{display:flex;gap:8px;flex-wrap:wrap;}
+.profile-services-summary>div>span{display:inline-flex;align-items:center;gap:6px;border:1px solid #e2e9ee;border-radius:999px;padding:8px 11px;background:#f7f9fa;color:#355568;font-size:12px;}
+.profile-services-summary>div>span svg{color:#47a778;}
+.profile-services-summary p{margin:0;color:#71828b;font-size:13px;}
+.profile-accordion{border:1px solid #dfe7ec;background:#fff;border-radius:16px;margin:0 0 12px;overflow:hidden;}
+.profile-accordion>summary{position:relative;display:flex;align-items:center;min-height:54px;padding:14px 18px;color:#244c60;font-size:14px;font-weight:700;cursor:pointer;list-style:none;}
+.profile-accordion>summary::-webkit-details-marker{display:none;}
+.profile-accordion>summary::after{content:'+';margin-inline-start:auto;color:#6679c8;font-size:20px;line-height:1;}
+.profile-accordion[open]>summary{border-bottom:1px solid #e5ebef;background:#f8fafb;}
+.profile-accordion[open]>summary::after{content:'−';}
+.profile-accordion>.driver-profile-docs,.profile-accordion>.driver-profile-layout,.profile-accordion>.driver-menu-list{margin:0;border:0;border-radius:0;box-shadow:none;}
+.profile-accordion>.driver-profile-layout{padding:14px;}
+.location-permission:has(.unfinished-details)>.primary-button{margin-top:8px}.location-permission:has(.unfinished-details)>.primary-button+.primary-button,.location-permission:has(.unfinished-details)>.unfinished-resolution+.primary-button{margin-top:12px}
+.location-permission .unfinished-resolution>.primary-button{margin-top:10px;}
+@media(max-width:520px){.profile-vehicle-summary{padding:13px;gap:9px}.profile-vehicle-summary .plate-badge{max-width:100%;}.profile-vehicle-summary .plate-badge-text{font-size:12px}.profile-accordion>summary{min-height:50px;padding:12px 14px}}

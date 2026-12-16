@@ -68,15 +68,28 @@ export function ProfileView({
     <div className="subpage">
       <PageTitle title="پروفایل" subtitle="هویت ناوگان، امتیاز و تنظیمات حساب تو" onBack={onBack} />
 
-      <section className={`driver-profile-docs${complete?' is-complete':''}`} aria-label="وضعیت مدارک احراز هویت"><header><h2><Icon name="document" size={23}/>مدارک احراز هویت</h2><span className="document-state">{complete?'تکمیل شده':'تکمیل نشده'}</span></header><p>{user?.verificationStatus==='APPROVED'?'احراز هویت شما تأیید شده است.':user?.verificationStatus==='NEEDS_CORRECTION'?'مدارک نیازمند اصلاح است: '+(user.verificationNote||'اطلاعات خود را بررسی کنید.'):complete?'مدارک الزامی تکمیل شده؛ تأیید پشتیبانی در انتظار بررسی است.':'مدارک الزامی را تکمیل کنید تا امکان تأیید احراز هویت فراهم شود.'}</p><ul><li><strong>شناسنامه یا کارت ملی</strong><span>{identity?'ثبت شده':'ثبت نشده'}</span></li><li><strong>گواهینامه</strong><span>{user?.noDrivingLicense?'نداشتن گواهینامه اعلام شده':license?'ثبت شده':'ثبت نشده'}</span></li><li><strong>مدرک خودرو</strong><span>{vehicle?'ثبت شده':'اختیاری؛ ثبت نشده'}</span></li></ul><button className="primary-button" type="button" onClick={()=>onNavigate('documents')}>{complete?'مشاهده و ویرایش مدارک':'تکمیل مدارک احراز هویت'}<Icon name="arrow-left" size={16}/></button></section>
+      <section className="profile-vehicle-summary" aria-label="خودروی امدادی و پلاک">
+        <span className="profile-vehicle-summary__icon"><Icon name="car" size={24} /></span>
+        <div className="profile-vehicle-summary__main"><small>خودروی امدادی</small><strong>{session.vehicleType || "خودرو ثبت نشده"}</strong><PlateDisplay plate={session.plate} compact /></div>
+      </section>
+
+      <section className="profile-services-summary" aria-label="خدمات قابل ارائه">
+        <h2><Icon name="briefcase" size={18} /> خدمات قابل ارائه</h2>
+        <div>{(session.services || []).map(id => { const service = providerServices.find(item => item.id === id); return service ? <span key={id}><Icon name="check" size={14} />{service.name}</span> : null; })}</div>
+        {!session.services?.length && <p>خدمتی برای این حساب ثبت نشده است.</p>}
+      </section>
+
+      <details className="profile-accordion">
+        <summary>مدارک و احراز هویت</summary>
+        <section className={`driver-profile-docs${complete?' is-complete':''}`} aria-label="وضعیت مدارک احراز هویت"><header><h2><Icon name="document" size={23}/>مدارک احراز هویت</h2><span className="document-state">{complete?'تکمیل شده':'تکمیل نشده'}</span></header><p>{user?.verificationStatus==='APPROVED'?'احراز هویت شما تأیید شده است.':user?.verificationStatus==='NEEDS_CORRECTION'?'مدارک نیازمند اصلاح است: '+(user.verificationNote||'اطلاعات خود را بررسی کنید.'):complete?'مدارک الزامی تکمیل شده؛ تأیید پشتیبانی در انتظار بررسی است.':'مدارک الزامی را تکمیل کنید تا امکان تأیید احراز هویت فراهم شود.'}</p><ul><li><strong>شناسنامه یا کارت ملی</strong><span>{identity?'ثبت شده':'ثبت نشده'}</span></li><li><strong>گواهینامه</strong><span>{user?.noDrivingLicense?'نداشتن گواهینامه اعلام شده':license?'ثبت شده':'ثبت نشده'}</span></li><li><strong>مدرک خودرو</strong><span>{vehicle?'ثبت شده':'اختیاری؛ ثبت نشده'}</span></li></ul><button className="primary-button" type="button" onClick={()=>onNavigate('documents')}>{complete?'مشاهده و ویرایش مدارک':'تکمیل مدارک احراز هویت'}<Icon name="arrow-left" size={16}/></button></section>
+      </details>
+      <details className="profile-accordion">
+        <summary>اطلاعات حساب و تنظیمات</summary>
       <div className="profile-layout driver-profile-layout">
         <section className="panel-card driver-identity-card" aria-label="هویت و خدمات ناوگان امداد">
           <header className="driver-identity-header"><span className="driver-identity-kicker"><Icon name="shield" size={15}/>ناوگان امداد</span><span className="driver-identity-member">امدادگر خودرو چاره</span></header>
           <div className="driver-identity-person"><Avatar name={name} size="lg"/><div><h2>{name}</h2>{phone?<a href={`tel:${phone}`} dir="ltr">{phone}</a>:<span>شماره همراه ثبت نشده</span>}</div></div>
           <Link href="/levels" className="driver-identity-level"><span className="driver-level-icon"><Icon name="shield" size={23}/></span><span><strong>امدادگر پایه خودرو چاره</strong><small>آشنایی با مسیر ارتقا به امدادگر ارشد</small></span><Icon name="chevron" size={18}/></Link>
-          <section className="driver-identity-vehicle"><div><span className="driver-identity-car"><Icon name="car" size={22}/></span><div><small>خودروی امدادی</small><strong>{session.vehicleType||'خودرو ثبت نشده'}</strong></div></div><div className="driver-identity-plate"><PlateDisplay plate={session.plate}/></div></section>
-          {(session.activityCity||session.activityDistrict)&&<p className="driver-identity-area"><Icon name="pin" size={16}/>{[session.activityCity,session.activityDistrict].filter(Boolean).join('، ')}</p>}
-          <section className="driver-identity-services"><h3><Icon name="briefcase" size={17}/>خدمات قابل ارائه</h3><div>{(session.services||[]).map(id=>{const service=providerServices.find(item=>item.id===id);return service?<span key={id}><Icon name="check" size={14}/>{service.name}</span>:null;})}</div>{!session.services?.length&&<p>خدمتی برای این حساب ثبت نشده است.</p>}</section>
         </section>
 
         <section className="panel-card profile-edit">
@@ -97,15 +110,29 @@ export function ProfileView({
           <details className="profile-optional"><summary>تغییر شماره همراه</summary><ProfilePhoneChange/></details><details className="profile-optional"><summary>نشان خودروچاره و نوع فعالیت</summary><DriverAffiliation/></details>
         </section>
       </div>
+      </details>
 
-      <section className="panel-card driver-menu-list">
+      <details className="profile-accordion">
+        <summary>ناوگان و مدارک</summary>
+        <section className="panel-card driver-menu-list">
         <button type="button" onClick={() => onNavigate("vehicles")}><span className="settings-icon"><Icon name="car" size={18} /></span><span><strong>خودرو و پلاک من</strong><small>مشخصات خودروی امدادی و مدارک آن</small></span><Icon name="chevron" size={17} /></button>
         <button type="button" onClick={() => onNavigate("documents")}><span className="settings-icon"><Icon name="document" size={18} /></span><span><strong>مدارک و احراز هویت</strong><small>کارت ملی، شناسنامه، گواهینامه و مدرک خودرو</small></span><Icon name="chevron" size={17} /></button>
+        </section>
+      </details>
+      <details className="profile-accordion">
+        <summary>امکانات همکاری</summary>
+        <section className="panel-card driver-menu-list">
         <button type="button" onClick={() => onNavigate("training")}><span className="settings-icon"><Icon name="book" size={18} /></span><span><strong>آموزش امداد</strong><small>دوره‌های حرفه‌ای ناوگان</small></span><Icon name="chevron" size={17} /></button>
         <button type="button" onClick={() => onNavigate("maintenance")}><span className="settings-icon"><Icon name="refresh" size={18} /></span><span><strong>آخرین سرویس‌های من</strong><small>پروندهٔ نگهداری خودرو</small></span><Icon name="chevron" size={17} /></button>
         <button type="button" onClick={() => onToast("تنظیمات اعلان‌های ناوگان باز شد")}><span className="settings-icon"><Icon name="bell" size={18} /></span><span><strong>تنظیمات اعلان‌ها</strong><small>بار جدید، یادآور و پیام‌ها</small></span><Icon name="chevron" size={17} /></button>
+        </section>
+      </details>
+      <details className="profile-accordion">
+        <summary>حساب کاربری و امنیت</summary>
+        <section className="panel-card driver-menu-list">
         <button type="button" onClick={() => profileRouter.push("/forgot-password")}><span className="settings-icon"><Icon name="shield" size={18} /></span><span><strong>امنیت حساب</strong><small>بازیابی و تغییر رمز عبور</small></span><Icon name="chevron" size={17} /></button>
-      </section>
+        </section>
+      </details>
     </div>
   );
 }

@@ -18,10 +18,12 @@ export function PartsView({onBack,initialPart="all"}: {initialPart?: PartFilter;
 
 export function TechView({
   initialId,
+  onServiceChange,
   onBack,
   onToast,
 }: {
   initialId?: string;
+  onServiceChange?: (id: string) => void;
   onBack: () => void;
   onToast: (message: string) => void;
 }) {
@@ -65,6 +67,7 @@ export function TechView({
               className={`tech-card${selected.id === service.id ? " is-active" : ""}`}
               onClick={() => {
                 setSelected(service);
+                onServiceChange?.(service.id);
                 setSubmitted(false);
               }}
             >

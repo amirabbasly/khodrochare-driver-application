@@ -298,15 +298,21 @@ export default function Dashboard() {
   }
 
   return (
-    <div className="app-frame" dir="rtl">
+    <div className={`app-frame${view === "home" ? " app-frame--home" : ""}`} dir="rtl">
       {user && <><NotificationPermission driver available={!!wallet.data&&!wallet.error&&ready&&user.verificationStatus==='APPROVED'&&balance>=0&&!feed.active} jobState={feed.feedLoaded&&!feed.feedError?feed.loads.some(load=>load.status==='pending'):null}/><UnfinishedRequestNotice request={unfinished.request} open={unfinished.open} onClose={()=>unfinished.setOpen(false)} onContinue={request=>{setSelectedLoadId(request.id);navigate('job');}}/>{user.verificationStatus==='APPROVED'&&user.verificationNoticeSeenAt!==null&&user.registrationNoticeSeenAt!==null&&!verificationOpen&&<CommissionDebtNotice balance={wallet.data?.balanceToman??null} name={userName} onPay={()=>navigate("wallet")}/>}<LocationPermissionModal required={view==='home'&&!verificationOpen&&user.registrationNoticeSeenAt!==null&&(user.verificationStatus!=='APPROVED'||user.verificationNoticeSeenAt!==null)&&balance>=0}/><LocationTelemetry /></>}
-      <header className="app-header">
+      <header className={`app-header${view === "home" ? " app-header--home" : ""}`}>
         <div className="app-header-inner">
           <div className="header-menu-wrap">
             <button className={`menu-button${drawerOpen ? " menu-button--active" : ""}`} type="button" onClick={() => setDrawerOpen(true)} aria-label="باز کردن منو"><span /><span /><span /></button>
             <span className="menu-word">منو</span>
           </div>
-          <button className="header-brand-button" type="button" onClick={() => navigate("home")} aria-label="بازگشت به خانه"><BrandLogo compact /></button>
+          {view === "home" ? (
+            <button className="home-wallet-pill" type="button" onClick={() => navigate("wallet")} aria-label={`اعتبار کیف پول: ${balance.toLocaleString("fa-IR")} تومان`}>
+              <span>اعتبار کیف پول:</span><strong>{balance.toLocaleString("fa-IR")}</strong><small>تومان</small>
+            </button>
+          ) : (
+            <button className="header-brand-button" type="button" onClick={() => navigate("home")} aria-label="بازگشت به خانه"><BrandLogo compact /></button>
+          )}
           <div className="header-meta">
             <button className="notification-button" type="button" onClick={() => navigate("notifications")} aria-label="اعلان‌ها"><Icon name="bell" size={20} /><i /></button>
           </div>

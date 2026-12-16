@@ -368,6 +368,15 @@ export function HomeView({
         onReject={onRejectLoad}
       />
 
+      <button
+        className="home-map-locate"
+        type="button"
+        aria-label="رفتن به موقعیت فعلی"
+        onClick={() => window.dispatchEvent(new Event("khodrochare:request-location"))}
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 1.8v3M12 19.2v3M1.8 12h3m14.4 0h3"/></svg>
+      </button>
+
 
     </div>
   );
